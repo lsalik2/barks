@@ -425,7 +425,7 @@ class PayloadsTest {
         buf.writeBoolean(p.copyToChat());
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, p.speakerName());
         if (!p.values().isEmpty()) {
-            Extras.write(buf, 1, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registryAccess()), p.values()));
+            Extras.write(buf, 1, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()), p.values()));
         }
         p.place().ifPresent(place -> Extras.write(buf, 2, place::write));
         p.part().ifPresent(part -> Extras.write(buf, 3, part::write));
@@ -474,7 +474,7 @@ class PayloadsTest {
                 return;
             }
             switch (field) {
-                case 1 -> values[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registryAccess()));
+                case 1 -> values[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()));
                 case 2 -> place[0] = SpeakerPlace.read(body).orElse(null);
                 case 3 -> part[0] = LinePart.read(body);
                 case 4 -> cue[0] = SceneCue.read(body);

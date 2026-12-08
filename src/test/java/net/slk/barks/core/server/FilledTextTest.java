@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.netty.buffer.Unpooled;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.RegistryAccess;
@@ -53,6 +55,18 @@ class FilledTextTest {
 
     private static String fill(String text, ValueRef ref, Resolved resolved) {
         return FilledText.fill(Component.literal(text), values(ref, resolved)).getString();
+    }
+
+    /** A text's runs as literal parts, each in its style, with the empty runs left out. */
+    private static List<Component> flat(Component text) {
+        List<Component> parts = new ArrayList<>();
+        text.visitUnbounded((style, run) -> {
+            if (!run.isEmpty()) {
+                parts.add(Component.literal(run).withStyle(style));
+            }
+            return Optional.empty();
+        }, Style.EMPTY);
+        return parts;
     }
 
     @Test
@@ -157,7 +171,7 @@ class FilledTextTest {
     void stylesOfRunsAreKept() {
         Component value = Component.empty().append(Component.literal("Ann").withStyle(ChatFormatting.YELLOW)).append(Component.literal(" Lee"));
         Component filled = FilledText.fill(Component.literal("<player>"), values(new ValueRef.Player(), of(BarkValue.text(value))));
-        List<Component> parts = filled.toFlatList();
+        List<Component> parts = flat(filled);
         Component yellow = parts.stream().filter(c -> c.getString().equals("Ann")).findFirst().orElseThrow();
         assertEquals(Style.EMPTY.withColor(ChatFormatting.YELLOW).getColor(), yellow.getStyle().getColor());
         assertEquals("Ann Lee", filled.getString());
@@ -228,7 +242,7 @@ class FilledTextTest {
         assertEquals(of(BarkValue.number(3)), older.values().get(new ValueRef.Level()), "every other value is as it was");
         Component words = words(markup);
         assertEquals("S+", words.getString());
-        assertTrue(words.toFlatList().stream().allMatch(part -> part.getStyle().isItalic() && !part.getStyle().isBold()
+        assertTrue(flat(words).stream().allMatch(part -> part.getStyle().isItalic() && !part.getStyle().isBold()
                 && part.getStyle().getColor() == null), "the mod's italic is kept, and the tags' bold and rainbow are gone");
         RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
         ValueField.write(buf, older);
