@@ -60,11 +60,11 @@ public final class ComponentLines {
      * Returns a text's runs of one style each, in order.
      *
      * @param text the text
-     * @return its runs, as {@link Component#visit} gives them
+     * @return its runs, as {@link Component#visitUnbounded} gives them: all of them, however many
      */
     public static List<StyledRun<Style>> runs(Component text) {
         List<StyledRun<Style>> runs = new ArrayList<>();
-        text.visit((style, s) -> {
+        text.visitUnbounded((style, s) -> {
             runs.add(new StyledRun<>(s, style));
             return Optional.empty();
         }, Style.EMPTY);

@@ -71,7 +71,7 @@ public final class ValueField {
         for (Map.Entry<ValueRef, Resolved> entry : entries) {
             String key = entry.getKey().key();
             buf.writeUtf(key, MAX_KEY_LENGTH);
-            RegistryFriendlyByteBuf body = new RegistryFriendlyByteBuf(Unpooled.buffer(), buf.registryAccess());
+            RegistryFriendlyByteBuf body = new RegistryFriendlyByteBuf(Unpooled.buffer(), buf.registries(), buf.ids());
             try {
                 int kind;
                 try {
@@ -148,7 +148,7 @@ public final class ValueField {
                 if (length < 0 || length > buf.readableBytes()) {
                     break;
                 }
-                RegistryFriendlyByteBuf body = new RegistryFriendlyByteBuf(buf.readSlice(length), buf.registryAccess());
+                RegistryFriendlyByteBuf body = new RegistryFriendlyByteBuf(buf.readSlice(length), buf.registries(), buf.ids());
                 Optional<ValueRef> ref = key.length() > MAX_KEY_LENGTH ? Optional.empty() : ValueRef.fromKey(key);
                 if (ref.isEmpty()) {
                     continue;

@@ -118,7 +118,7 @@ public record ShowBarkPayload(int entityId, int lineId, Component text, BarkShap
         buf.writeBoolean(p.copyToChat);
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, p.speakerName);
         if (!p.values.isEmpty()) {
-            Extras.write(buf, VALUES_FIELD, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registryAccess()), p.values));
+            Extras.write(buf, VALUES_FIELD, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()), p.values));
         }
         p.place.ifPresent(place -> Extras.write(buf, PLACE_FIELD, place::write));
         p.part.ifPresent(part -> Extras.write(buf, PART_FIELD, part::write));
@@ -158,7 +158,7 @@ public record ShowBarkPayload(int entityId, int lineId, Component text, BarkShap
                 }
             } else if (field == VALUES_FIELD) {
                 try {
-                    values[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registryAccess()));
+                    values[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()));
                 } catch (RuntimeException e) {
                     // A values field this version can't read costs those values, which show as ?, never the whole line.
                 }
