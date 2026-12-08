@@ -2,7 +2,7 @@
 
 ![27 mobs in a 9-by-3 grid, from a villager and a creeper to a frog and an allay, each saying "Barks!" in its own bubble](docs/images/banner.png)
 
-Barks shows what characters say as speech bubbles: over a mob's head, above a block, at a point in the world, or on a player's screen. It's a library mod for Minecraft 26.3 on Fabric. Mods, data packs and modpacks creators use it to make their NPCs talk.
+Barks shows what characters say as speech bubbles: over a mob's head, above a block, at a point in the world, or on a player's screen. It's a library mod for Minecraft 26.3 on Fabric. Mods, data packs and modpack creators use it to make their NPCs talk.
 
 **[Get it on Modrinth](https://modrinth.com/mod/barks)** · [Full showcase](docs/full-showcase.md) · [Guide for makers](docs/modder-guide.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/lsalik2/barks/issues)
 
