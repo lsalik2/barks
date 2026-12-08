@@ -9,6 +9,7 @@ import static net.slk.barks.test.ClientChecks.say;
 import static net.slk.barks.test.ClientChecks.screenshot;
 import static net.slk.barks.test.ClientChecks.states;
 import static net.slk.barks.test.ClientChecks.stop;
+import static net.slk.barks.test.ClientChecks.waitForBlock;
 
 import java.util.Arrays;
 import java.util.List;
@@ -20,8 +21,10 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.CameraType;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.level.block.Blocks;
 import net.slk.barks.client.ClientBubble;
 import net.slk.barks.client.ClientBubbles;
 import net.slk.barks.client.render.BubbleRenderState;
@@ -172,8 +175,9 @@ public class BarksColoursCheck implements FabricClientGameTest {
         // BarksLookCheck's wall, with see-through on, on a box that hides what is behind it; with the HUD hidden, as there,
         // so the crosshair's block shows no outline.
         hud(context, false);
+        BlockPos wallMiddle = context.computeOnClient(mc -> mc.player.blockPosition().offset(0, 1, 3));
         server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:stone");
-        singleplayer.getConnection().waitForChunksRender();
+        waitForBlock(context, singleplayer, wallMiddle, Blocks.STONE);
         configure(context, c -> {
             c.style = BubbleStyleKind.PIXEL;
             c.seeThroughWalls = true;
@@ -184,7 +188,7 @@ public class BarksColoursCheck implements FabricClientGameTest {
         stop(context, server, villager, VILLAGER);
         configure(context, c -> {});
         server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:air");
-        singleplayer.getConnection().waitForChunksRender();
+        waitForBlock(context, singleplayer, wallMiddle, Blocks.AIR);
 
         // A large picture makes its row 8 pixels taller than a letter-height one does.
         say(context, server, villager, VILLAGER, quoted("<item:minecraft:diamond:small/>") + " {duration:200}");

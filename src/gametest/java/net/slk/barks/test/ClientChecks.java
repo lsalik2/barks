@@ -14,12 +14,15 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import net.slk.barks.client.ClientBubble;
 import net.slk.barks.client.ClientBubbles;
@@ -91,6 +94,18 @@ final class ClientChecks {
                 mc.gui.hud.toggle();
             }
         });
+    }
+
+    /**
+     * Waits until the client has a block the server set, and has drawn it. The server sends its block changes with its next
+     * tick, so the chunks' render alone may be waited on, and found done, before the changes reach the client.
+     *
+     * @param pos   where a command set the block
+     * @param block what it set there
+     */
+    static void waitForBlock(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos pos, Block block) {
+        context.waitFor(mc -> Objects.requireNonNull(mc.level).getBlockState(pos).is(block), 100);
+        singleplayer.getConnection().waitForChunksRender();
     }
 
     /** Replaces the client config with the defaults, changed. */

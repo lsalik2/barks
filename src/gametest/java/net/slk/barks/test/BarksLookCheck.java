@@ -14,6 +14,7 @@ import static net.slk.barks.test.ClientChecks.screenshotImage;
 import static net.slk.barks.test.ClientChecks.states;
 import static net.slk.barks.test.ClientChecks.stop;
 import static net.slk.barks.test.ClientChecks.typed;
+import static net.slk.barks.test.ClientChecks.waitForBlock;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Arrays;
@@ -162,8 +163,9 @@ public class BarksLookCheck implements FabricClientGameTest {
             // A stone wall 3 high and 5 wide between, just in front of the villager, so its top shows: it hides the bubble,
             // which shows faint through it, or in full with see-through on, and not at all on a server that forbids
             // see-through. Each is measured over the bubble's box against the wall alone.
+            BlockPos wallMiddle = context.computeOnClient(mc -> mc.player.blockPosition().offset(0, 1, 3));
             server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:stone");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, wallMiddle, Blocks.STONE);
             context.waitTicks(2);
             try (NativeImage wall = screenshotImage(context, "barks-wall-only")) {
                 say(context, server, villager, VILLAGER, quoted("Can you hear me?") + " {duration:200}");
@@ -226,7 +228,7 @@ public class BarksLookCheck implements FabricClientGameTest {
             }
             stop(context, server, villager, VILLAGER);
             server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:air");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, wallMiddle, Blocks.AIR);
 
             // With see-through on and nothing in the way, the picture shows over its box. On Panel, whose grey box is opaque,
             // only the picture can make its cell blue; in 0.18 the box, drawn after the picture's model, covered it. Then,
@@ -256,7 +258,7 @@ public class BarksLookCheck implements FabricClientGameTest {
             // isn't faint and its speaker isn't seen to be blocked. The client has the barrier straight ahead at eye height,
             // so the wall is there, not air.
             server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:barrier");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, wallMiddle, Blocks.BARRIER);
             context.waitTicks(2);
             BlockState ahead = context.computeOnClient(mc -> Objects.requireNonNull(mc.level).getBlockState(
                     BlockPos.containing(Objects.requireNonNull(mc.player).position().add(0, 1, 2.5))));
@@ -271,14 +273,15 @@ public class BarksLookCheck implements FabricClientGameTest {
                     "the speaker behind barriers isn't seen to be blocked");
             stop(context, server, villager, VILLAGER);
             server.runCommand("execute at @p run fill ~-2 ~ ~2.5 ~2 ~2 ~2.5 minecraft:air");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, wallMiddle, Blocks.AIR);
 
             // A wall 3 high beside the villager, seen at 45 degrees: the bubble's left part reaches past the wall's face,
             // which hides it, while its anchor is in plain view. That part shows faint.
+            BlockPos edgeMiddle = context.computeOnClient(mc -> new BlockPos(4, mc.player.getBlockY() + 1, 3));
             server.runCommand("execute at @p run tp " + VILLAGER + " 3.5 ~ 3.5 135 0");
             server.runCommand("execute at @p run fill 4 ~ -1 4 ~2 8 minecraft:stone");
             server.runCommand("execute as @p at @s run tp @s 0.5 ~ 0.5 -45 0");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, edgeMiddle, Blocks.STONE);
             context.waitTicks(5);
             say(context, server, villager, VILLAGER, quoted(TEXT) + " {duration:200}");
             screenshot(context, "barks-wall-edge");
@@ -321,7 +324,7 @@ public class BarksLookCheck implements FabricClientGameTest {
             server.runCommand("execute at @p run fill 4 ~ -1 4 ~2 8 minecraft:air");
             server.runCommand("execute as @p at @s run tp @s 0.5 ~ 0.5 0 0");
             server.runCommand("execute at @p run tp " + VILLAGER + " 0.5 ~ 4.5 180 0");
-            singleplayer.getConnection().waitForChunksRender();
+            waitForBlock(context, singleplayer, edgeMiddle, Blocks.AIR);
             context.waitTicks(5);
 
             // The player's own bubble: never drawn from inside its head (looking up, where it would be), drawn in third person.
