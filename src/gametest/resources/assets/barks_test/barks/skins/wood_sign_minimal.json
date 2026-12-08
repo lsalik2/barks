@@ -1,0 +1,6 @@
+{
+  "texture": "barks_test:skins/wood_sign_minimal",
+  "box": { "x": 0, "y": 0, "width": 13, "height": 13, "corner": 4 },
+  "tail": { "x": 15, "y": 0, "width": 7, "height": 4 },
+  "text": { "color": "#3B2410", "light": true }
+}

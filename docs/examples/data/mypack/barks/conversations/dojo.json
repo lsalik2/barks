@@ -1,0 +1,41 @@
+{
+  "start": "greet",
+  "roles": {
+    "sensei": { "tag": "dojo_sensei" },
+    "student": { "type": "minecraft:villager", "tag": "dojo_student" }
+  },
+  "talking_distance": 12,
+  "interruption": { "line": "cut_off", "say": { "text": "We will continue later." }, "then": "end" },
+  "interrupt_when_hurt": true,
+  "on_end": {
+    "finished": "tag @s add dojo_done",
+    "interrupted": [ "tag @s add dojo_interrupted", "function mypack:dojo/take_gear" ]
+  },
+  "moments": {
+    "greet": {
+      "lines": [ { "role": "sensei", "text": "You've returned. Ready for your test?" } ],
+      "time_limit": { "ticks": 600, "go_to": "goodbye" },
+      "replies": [
+        { "id": "ready", "text": "I'm ready.", "go_to": "test", "run": "function mypack:dojo/give_gear" },
+        { "id": "explain", "text": "What's the test?", "go_to": "explain" },
+        { "id": "not_yet", "text": "Not yet.", "go_to": "goodbye" }
+      ]
+    },
+    "test": {
+      "lines": [ { "role": "sensei", "text": "Then begin. Show me what you've learned." } ],
+      "run": "function mypack:dojo/start_test",
+      "end": true
+    },
+    "explain": {
+      "lines": [
+        { "role": "sensei", "text": "Three strikes. No blocking." },
+        { "role": "student", "text": "Heh", "reaction": "aside", "shape": "whisper" }
+      ],
+      "next": "greet"
+    },
+    "goodbye": {
+      "lines": [ { "role": "sensei", "text": { "translate": "mypack.dojo.goodbye", "fallback": "Come back when you're ready." } } ],
+      "end": true
+    }
+  }
+}

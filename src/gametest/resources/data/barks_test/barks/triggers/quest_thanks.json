@@ -1,0 +1,6 @@
+{
+  "on": "right_click",
+  "who": { "type": "minecraft:villager", "tag": "smith" },
+  "checks": [ { "mark": "barks_test:quest", "shared": true } ],
+  "lines": [ { "text": "You found my hammer! I'm in your debt." } ]
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/voice.schema.json",
+  "title": "Barks voice",
+  "description": "A voice file, data/<namespace>/barks/voices/<path>.json. Its id is <namespace>:<path>. It names a sound event from Minecraft or a resource pack: a file cannot make one.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "sound": {
+      "$ref": "#/$defs/identifier",
+      "description": "The id of a sound event, like minecraft:entity.villager.ambient. Required. It may be a sound a resource pack adds, which the server does not know: the voice loads, the server logs a note, and only players with that resource pack hear it. A value that is not an id makes the file a problem."
+    },
+    "every_characters": {
+      "description": "A blip plays every this many characters typed. Default 2.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 2
+    },
+    "volume": {
+      "description": "The blips' volume. Default 0.6.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 0.6
+    },
+    "pitch": {
+      "description": "The blips' pitch. Default 1.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1
+    },
+    "pitch_spread": {
+      "description": "How far a blip's pitch varies at random. Default 0.08.",
+      "type": "number",
+      "minimum": 0,
+      "default": 0.08
+    }
+  },
+  "required": [
+    "sound"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:stern. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    }
+  }
+}

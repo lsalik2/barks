@@ -1,0 +1,1081 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/conversation.schema.json",
+  "title": "Barks conversation",
+  "description": "A conversation file, data/<namespace>/barks/conversations/<path>.json. Its id is <namespace>:<path>. Moments of lines and replies the player picks.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "start": {
+      "description": "The moment it starts at: a moment's name, or a list of choices, of which the first whose checks hold is where it starts. The last choice can't have checks, as it is where it starts when no other's hold. Required.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/start_choice"
+          }
+        }
+      ]
+    },
+    "roles": {
+      "$ref": "#/$defs/roles"
+    },
+    "moments": {
+      "type": "object",
+      "description": "The moments, by name. Required, at least one.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/moment"
+      }
+    },
+    "talking_distance": {
+      "description": "How close the player must stay to the nearest speaker, in blocks. Positive. Default 10.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 10
+    },
+    "search_distance": {
+      "description": "How far from the player roles are found, in blocks. Positive, and at most 128. Default 16.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 128,
+      "default": 16
+    },
+    "range": {
+      "description": "How far away its lines can be seen, in blocks, from each line's speaker. Positive.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "audience": {
+      "description": "Who sees it: everyone in range (the default), or only the player it is for, each start a private copy for its player, so one NPC can be in several players' copies at once.",
+      "enum": [
+        "everyone",
+        "player"
+      ],
+      "default": "everyone"
+    },
+    "interruption": {
+      "$ref": "#/$defs/interruption"
+    },
+    "interrupt_when_hurt": {
+      "description": "Whether a speaker getting hurt interrupts it. Default false.",
+      "type": "boolean",
+      "default": false
+    },
+    "on_end": {
+      "type": "object",
+      "description": "What it does when it ends, by how it ended: commands, or an object of commands and marks.",
+      "properties": {
+        "finished": {
+          "$ref": "#/$defs/ending"
+        },
+        "interrupted": {
+          "$ref": "#/$defs/ending"
+        },
+        "cancelled": {
+          "$ref": "#/$defs/ending"
+        },
+        "speaker_gone": {
+          "$ref": "#/$defs/ending"
+        },
+        "player_left": {
+          "$ref": "#/$defs/ending"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "start",
+    "moments"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "description": "A name; it can't be blank.",
+      "pattern": "\\S"
+    },
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:stern. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "text": {
+      "description": "A text. A JSON string is literal text, in which Barks's tags like <wave>…</wave> work. Anything else is a text component as Minecraft's JSON writes it, like {\"translate\": \"a.b\", \"fallback\": \"...\"}.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "minItems": 1
+        }
+      ]
+    },
+    "action": {
+      "description": "A command, with or without its leading /, or a list of commands run in order. A command can't be blank, or a / alone. The server runs them as the player. A data pack function is the command \"function <id>\".",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "[^\\s/]|/\\s*/"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "[^\\s/]|/\\s*/"
+          }
+        }
+      ]
+    },
+    "ending": {
+      "description": "What it does as it ends this way: commands, or an object of commands and marks. The marks are cleared, then set, then the commands run, as the player.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/action"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "run": {
+              "$ref": "#/$defs/action"
+            },
+            "set_marks": {
+              "$ref": "#/$defs/marks",
+              "description": "Marks set."
+            },
+            "clear_marks": {
+              "$ref": "#/$defs/marks",
+              "description": "Marks cleared, before those set."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "reaction": {
+      "description": "How a line reacts to the line before it, which must be from another role: cut_in, shout_over, flinch, aside or at_same_time; or an object with a delay in ticks, for the kinds that take one (cut_in, shout_over and aside).",
+      "oneOf": [
+        {
+          "enum": [
+            "cut_in",
+            "shout_over",
+            "flinch",
+            "aside",
+            "at_same_time"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "cut_in",
+                "shout_over",
+                "flinch",
+                "aside",
+                "at_same_time"
+              ]
+            },
+            "delay": {
+              "description": "Ticks. Only cut_in, shout_over and aside take one.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "required": [
+              "delay"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "cut_in",
+                  "shout_over",
+                  "aside"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "role": {
+      "description": "What plays a role, found as the scene or conversation starts: an entity with a tag and/or a type, a block, a point, or a spot on the player's screen. Blocks and points are in the level the player, or the place it starts at, is in.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "An entity with this tag, of this type; at least one of the two.",
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/name",
+              "description": "A tag the entity has."
+            },
+            "type": {
+              "$ref": "#/$defs/identifier",
+              "description": "The entity's type, like minecraft:villager. An id that is not an entity type makes the file a problem."
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "tag"
+              ]
+            },
+            {
+              "required": [
+                "type"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "block": {
+              "description": "The block's position [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "block"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "point": {
+              "description": "A point [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "point"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "description": "A spot on the player's screen [x, y], each from 0 (left, top) to 1 (right, bottom). Replies can't hang under it.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "screen"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "line": {
+      "type": "object",
+      "description": "A line said by a role.",
+      "properties": {
+        "role": {
+          "description": "The role that says it: one of the file's roles, or player.",
+          "$ref": "#/$defs/name"
+        },
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "What it says."
+        },
+        "emotion": {
+          "$ref": "#/$defs/identifier",
+          "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+        },
+        "voice": {
+          "$ref": "#/$defs/identifier",
+          "description": "The voice's id: one a file defines, or one a mod registered in Java."
+        },
+        "shape": {
+          "description": "The bubble's shape.",
+          "enum": [
+            "speech",
+            "thought",
+            "shout",
+            "whisper"
+          ]
+        },
+        "tint": {
+          "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "typing_speed": {
+          "description": "How fast the line types, in characters per second.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duration": {
+          "description": "How long the line stays up once typed, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "thinking": {
+          "description": "The pause before the line starts typing, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "chat": {
+          "description": "Whether the line also goes to chat.",
+          "type": "boolean"
+        },
+        "speaker_name": {
+          "$ref": "#/$defs/text",
+          "description": "The name shown for the speaker."
+        },
+        "skin": {
+          "$ref": "#/$defs/identifier",
+          "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+        },
+        "pause_before": {
+          "description": "A pause before the line, in ticks (20 to a second). Default 0.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "reaction": {
+          "$ref": "#/$defs/reaction"
+        },
+        "checks": {
+          "$ref": "#/$defs/checks",
+          "description": "Only on a moment's lines: the line is skipped as the moment begins unless these hold."
+        }
+      },
+      "required": [
+        "role",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "reply_line": {
+      "description": "A line said after a reply is picked. It can't have checks: only a moment's lines can.",
+      "$ref": "#/$defs/line",
+      "not": {
+        "required": [
+          "checks"
+        ]
+      }
+    },
+    "one_of": {
+      "type": "object",
+      "description": "One of several lines, picked at random as its turn comes, each as likely as the others, from those whose checks hold. No other key stands beside one_of.",
+      "properties": {
+        "one_of": {
+          "description": "The lines, one or more. Each is a plain line, with its own role, text, options, pause and reaction: a one_of can't hold another.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      },
+      "required": [
+        "one_of"
+      ],
+      "additionalProperties": false
+    },
+    "turn": {
+      "description": "A line, or a one_of: one of several lines, picked at random as its turn comes.",
+      "if": {
+        "required": [
+          "one_of"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/one_of"
+      },
+      "else": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "reply_turn": {
+      "description": "A line said after a reply is picked, or a one_of of such lines. None can have checks: only a moment's lines can.",
+      "if": {
+        "required": [
+          "one_of"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/one_of",
+        "properties": {
+          "one_of": {
+            "items": {
+              "$ref": "#/$defs/reply_line"
+            }
+          }
+        }
+      },
+      "else": {
+        "$ref": "#/$defs/reply_line"
+      }
+    },
+    "reply": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "What the player sees. Required."
+        },
+        "id": {
+          "$ref": "#/$defs/name",
+          "description": "The reply's id, which a pick names and Barks remembers picks by, so a pack may reorder its replies. Required. Ids in one set of replies must differ."
+        },
+        "by_anyone": {
+          "description": "Whether any player may pick it, not only the one it is for. Default false. A file whose audience is player can't have it: its player picks every reply.",
+          "type": "boolean",
+          "default": false
+        },
+        "lines": {
+          "description": "The lines said after it is picked.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reply_turn"
+          }
+        },
+        "run": {
+          "$ref": "#/$defs/action",
+          "description": "Commands run as it is picked."
+        },
+        "go_to": {
+          "$ref": "#/$defs/name",
+          "description": "The moment it leads to. A reply needs go_to or end: true, not both."
+        },
+        "end": {
+          "description": "true ends the conversation. A reply needs go_to or end: true, not both. false is the same as leaving it out.",
+          "type": "boolean",
+          "default": false
+        },
+        "predicate": {
+          "description": "A check on the player that must hold for the reply to show: the id of a predicate a data pack holds, or a predicate written inline as Minecraft's JSON writes one (an object with a type, like {\"type\": \"minecraft:weather_check\", \"raining\": true}). A reply with a predicate, a condition or checks may not show, so if all of a moment's replies have one, the moment needs a time_limit.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "$ref": "#/$defs/identifier",
+                  "description": "The predicate's type, like minecraft:weather_check."
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          ]
+        },
+        "condition": {
+          "$ref": "#/$defs/identifier",
+          "description": "The id of a check a mod registered in Java (BarkConditions). A reply with a predicate, a condition and checks shows only when all hold."
+        },
+        "checks": {
+          "$ref": "#/$defs/checks",
+          "description": "Checks that must hold too for the reply to show."
+        },
+        "set_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks set as it is picked, before its run, in the memory of the player who picked it."
+        },
+        "clear_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks cleared as it is picked, before those set."
+        },
+        "hand_off": {
+          "description": "true: if a right-click trigger started the conversation, the click's usual action, such as trading, happens once the conversation reaches its end. Otherwise it does nothing. Default false.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "go_to"
+          ],
+          "properties": {
+            "end": {
+              "const": false
+            }
+          }
+        },
+        {
+          "required": [
+            "end"
+          ],
+          "properties": {
+            "end": {
+              "const": true
+            }
+          },
+          "not": {
+            "required": [
+              "go_to"
+            ]
+          }
+        }
+      ],
+      "description": "A reply the player can pick."
+    },
+    "interruption": {
+      "type": "object",
+      "description": "What an interruption does.",
+      "properties": {
+        "line": {
+          "description": "What the line being said does: keep_going, pause (the default), {\"pause\": ticks} or cut_off.",
+          "oneOf": [
+            {
+              "enum": [
+                "keep_going",
+                "pause",
+                "cut_off"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "pause": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "pause"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "say": {
+          "type": "object",
+          "description": "A line said then.",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "The role that says it. Optional: without one Barks picks the speaker."
+            },
+            "text": {
+              "$ref": "#/$defs/text",
+              "description": "What it says."
+            },
+            "emotion": {
+              "$ref": "#/$defs/identifier",
+              "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+            },
+            "voice": {
+              "$ref": "#/$defs/identifier",
+              "description": "The voice's id: one a file defines, or one a mod registered in Java."
+            },
+            "shape": {
+              "description": "The bubble's shape.",
+              "enum": [
+                "speech",
+                "thought",
+                "shout",
+                "whisper"
+              ]
+            },
+            "tint": {
+              "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "typing_speed": {
+              "description": "How fast the line types, in characters per second.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "duration": {
+              "description": "How long the line stays up once typed, in ticks (20 to a second).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "thinking": {
+              "description": "The pause before the line starts typing, in ticks (20 to a second).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "chat": {
+              "description": "Whether the line also goes to chat.",
+              "type": "boolean"
+            },
+            "speaker_name": {
+              "$ref": "#/$defs/text",
+              "description": "The name shown for the speaker."
+            },
+            "skin": {
+              "$ref": "#/$defs/identifier",
+              "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "then": {
+          "description": "What happens after: carry_on (the default) or end.",
+          "enum": [
+            "end",
+            "carry_on"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "roles": {
+      "type": "object",
+      "description": "The roles, by name, filled in the order written. The name player always means the player, so a file can't define it.",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "properties": {
+        "player": false
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "moment": {
+      "type": "object",
+      "description": "A moment: its lines, then how it ends. It ends one way: replies, next or end: true. With none of them it ends the conversation.",
+      "properties": {
+        "lines": {
+          "description": "The lines said there. A line whose checks don't hold is skipped as the moment begins; a one_of picks among its lines whose checks hold, and is skipped if none do.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/turn"
+          }
+        },
+        "replies": {
+          "description": "The replies it ends with.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reply"
+          }
+        },
+        "replies_under": {
+          "$ref": "#/$defs/name",
+          "description": "The role the replies hang under, if not the last line's."
+        },
+        "next": {
+          "$ref": "#/$defs/name",
+          "description": "A moment that follows at once."
+        },
+        "end": {
+          "description": "true ends the conversation. false is the same as leaving it out.",
+          "type": "boolean",
+          "default": false
+        },
+        "time_limit": {
+          "type": "object",
+          "description": "How long the replies wait, and where it goes then, or when no reply shows. Needs replies.",
+          "properties": {
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The wait, in ticks (20 to a second)."
+            },
+            "go_to": {
+              "$ref": "#/$defs/name",
+              "description": "The moment to go to then."
+            }
+          },
+          "required": [
+            "ticks",
+            "go_to"
+          ],
+          "additionalProperties": false
+        },
+        "run": {
+          "$ref": "#/$defs/action",
+          "description": "Commands run as the moment begins."
+        },
+        "set_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks set as the moment begins, before its run and its lines' checks."
+        },
+        "clear_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks cleared as the moment begins, before those set."
+        },
+        "hand_off": {
+          "description": "true: if a right-click trigger started the conversation, the click's usual action, such as trading, happens once the conversation reaches its end. Otherwise it does nothing. Default false.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "dependentRequired": {
+        "time_limit": [
+          "replies"
+        ]
+      },
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "next",
+              "replies"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "end"
+            ],
+            "properties": {
+              "end": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "next"
+                  ]
+                },
+                {
+                  "required": [
+                    "replies"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "start_choice": {
+      "description": "Where it may start: a moment's name, or the moment with the checks that must hold for it to start there.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "moment": {
+              "$ref": "#/$defs/name",
+              "description": "The moment."
+            },
+            "checks": {
+              "$ref": "#/$defs/checks"
+            }
+          },
+          "required": [
+            "moment"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "check": {
+      "description": "A check: an object with one key naming its kind. Without shared or role, a memory check reads this NPC's memory: the NPC a trigger fired on, or, with none, the conversation's one NPC, the one entity among its roles' speakers that isn't a player; with no such entity, or two or more, the player's shared memory.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "predicate": {
+              "description": "A predicate that must hold for the player: the id of one a data pack holds, or one written inline as Minecraft's JSON writes one.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/identifier"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "$ref": "#/$defs/identifier",
+                      "description": "The predicate's type, like minecraft:weather_check."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "predicate"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "$ref": "#/$defs/identifier",
+              "description": "The id of a check a mod registered in Java (BarkConditions)."
+            }
+          },
+          "required": [
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "holding": {
+              "type": "string",
+              "description": "What the player holds in their main hand: an item's id, or a tag's with a # in front, like #minecraft:swords.",
+              "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+            }
+          },
+          "required": [
+            "holding"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "met": {
+              "type": "boolean",
+              "description": "true holds if the NPC has talked with the player, false if it hasn't. With no NPC, it hasn't."
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role: one of the file's roles, or player, which is the player's shared memory."
+            }
+          },
+          "required": [
+            "met"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "finished": {
+              "$ref": "#/$defs/identifier",
+              "description": "A conversation the player reached the end of."
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's file can check. Default false: this NPC's memory.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role: one of the file's roles, or player, which is the player's shared memory."
+            }
+          },
+          "required": [
+            "finished"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "picked": {
+              "description": "A reply the player ever picked: in a conversation, at a moment, or in a scene, at a waiting step.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "conversation": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "moment": {
+                      "$ref": "#/$defs/name"
+                    },
+                    "reply": {
+                      "$ref": "#/$defs/name"
+                    }
+                  },
+                  "required": [
+                    "conversation",
+                    "moment",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "scene": {
+                      "$ref": "#/$defs/identifier"
+                    },
+                    "step": {
+                      "$ref": "#/$defs/name"
+                    },
+                    "reply": {
+                      "$ref": "#/$defs/name"
+                    }
+                  },
+                  "required": [
+                    "scene",
+                    "step",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's file can check. Default false: this NPC's memory.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role: one of the file's roles, or player, which is the player's shared memory."
+            }
+          },
+          "required": [
+            "picked"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mark": {
+              "$ref": "#/$defs/identifier",
+              "description": "A mark that is set, like mypack:helped_smith."
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's file can check. Default false: this NPC's memory.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role: one of the file's roles, or player, which is the player's shared memory."
+            }
+          },
+          "required": [
+            "mark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/check",
+              "description": "Holds when this check doesn't."
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "checks": {
+      "description": "Checks, which hold when every one does.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    },
+    "mark": {
+      "description": "A mark: its id, which is in this NPC's memory (the NPC a trigger fired on, or with none the conversation's one NPC, or with no such NPC the player's shared memory), or an object saying whose memory.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mark": {
+              "$ref": "#/$defs/identifier",
+              "description": "The mark's id."
+            },
+            "shared": {
+              "description": "true for the player's shared memory. Default false.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "The memory of the NPC playing this role: one of the file's roles, or player."
+            }
+          },
+          "required": [
+            "mark"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mark"
+      }
+    }
+  }
+}

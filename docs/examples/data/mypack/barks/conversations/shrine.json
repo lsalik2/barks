@@ -1,0 +1,35 @@
+{
+  "start": "approach",
+  "roles": {
+    "keeper": { "tag": "shrine_keeper", "type": "minecraft:villager" },
+    "offering": { "block": [100, 64, -20] },
+    "echo": { "point": [100.5, 66, -19.5] },
+    "voice": { "screen": [0.5, 0.15] }
+  },
+  "search_distance": 24,
+  "range": 32,
+  "audience": "player",
+  "moments": {
+    "approach": {
+      "lines": [
+        { "role": "keeper", "text": "<wave>Welcome</wave>, traveller.", "emotion": "mypack:stern", "voice": "mypack:low", "tint": "#B03A2E", "pause_before": 10 },
+        { "role": "echo", "text": "...traveller...", "shape": "whisper", "reaction": { "kind": "aside", "delay": 6 } }
+      ],
+      "time_limit": { "ticks": 400, "go_to": "farewell" },
+      "replies": [
+        { "id": "belt", "text": "I wear the belt.", "predicate": "mypack:shrine/has_belt", "go_to": "blessing", "lines": [ { "role": "keeper", "text": "So you do." } ] },
+        { "id": "rain", "text": "Is it raining?", "predicate": { "type": "minecraft:weather_check", "raining": true }, "go_to": "blessing" },
+        { "id": "vip", "text": "Let me through.", "condition": "mypack:is_vip", "go_to": "blessing", "run": [ "tag @s add shrine_welcomed", "function mypack:shrine/open" ] },
+        { "id": "leave", "text": "Leave.", "end": true }
+      ]
+    },
+    "blessing": {
+      "lines": [ { "role": "voice", "text": "Go well." } ],
+      "run": "function mypack:shrine/bless",
+      "next": "farewell"
+    },
+    "farewell": {
+      "lines": [ { "role": "keeper", "text": { "translate": "mypack.shrine.farewell", "fallback": "Until next time." }, "speaker_name": "Keeper", "chat": true } ]
+    }
+  }
+}

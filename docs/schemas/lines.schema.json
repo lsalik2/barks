@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/lines.schema.json",
+  "title": "Barks line settings",
+  "description": "A lines file, data/<namespace>/barks/lines/<path>.json: an object from translation keys to the options lines with that key get. A later pack's entry for a key replaces the whole earlier entry. A key that is not an option makes only its own entry a problem; the other entries still load.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    }
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/options"
+  },
+  "$defs": {
+    "options": {
+      "type": "object",
+      "description": "The options of the lines with this translation key.",
+      "properties": {
+        "emotion": {
+          "$ref": "#/$defs/identifier",
+          "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+        },
+        "voice": {
+          "$ref": "#/$defs/identifier",
+          "description": "The voice's id: one a file defines, or one a mod registered in Java."
+        },
+        "shape": {
+          "description": "The bubble's shape.",
+          "enum": [
+            "speech",
+            "thought",
+            "shout",
+            "whisper"
+          ]
+        },
+        "tint": {
+          "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "typing_speed": {
+          "description": "How fast the line types, in characters per second.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duration": {
+          "description": "How long the line stays up once typed, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "thinking": {
+          "description": "The pause before the line starts typing, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "chat": {
+          "description": "Whether the line also goes to chat.",
+          "type": "boolean"
+        },
+        "speaker_name": {
+          "$ref": "#/$defs/text",
+          "description": "The name shown for the speaker."
+        },
+        "skin": {
+          "$ref": "#/$defs/identifier",
+          "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+        }
+      },
+      "additionalProperties": false
+    },
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:stern. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "text": {
+      "description": "A text. A JSON string is literal text, in which Barks's tags like <wave>…</wave> work. Anything else is a text component as Minecraft's JSON writes it, like {\"translate\": \"a.b\", \"fallback\": \"...\"}.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "minItems": 1
+        }
+      ]
+    }
+  }
+}

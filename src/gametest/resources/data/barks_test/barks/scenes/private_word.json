@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "speaker": { "type": "minecraft:villager", "tag": "private_word" }
+  },
+  "audience": "player",
+  "steps": [
+    { "role": "speaker", "text": "That was you, wasn't it?" },
+    { "wait": "glare", "timeout": 200 }
+  ]
+}

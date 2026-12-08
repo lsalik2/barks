@@ -1,0 +1,1863 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/emotion.schema.json",
+  "title": "Barks emotion",
+  "description": "An emotion file, data/<namespace>/barks/emotions/<path>.json. Its id is <namespace>:<path>. Every key is optional; what a file leaves out keeps the default of a new emotion.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "arrival": {
+      "$ref": "#/$defs/arrival"
+    },
+    "leaving": {
+      "$ref": "#/$defs/leaving"
+    },
+    "text_motion": {
+      "$ref": "#/$defs/text_motion"
+    },
+    "letters": {
+      "$ref": "#/$defs/letters"
+    },
+    "bubble_motion": {
+      "$ref": "#/$defs/bubble_motion"
+    },
+    "on_typing": {
+      "$ref": "#/$defs/on_typing"
+    },
+    "emphasis": {
+      "$ref": "#/$defs/emphasis"
+    },
+    "edge": {
+      "$ref": "#/$defs/edge"
+    },
+    "typing_speed_multiplier": {
+      "description": "Multiplies the typing speed of lines with this emotion. Default 1.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1
+    },
+    "voice_pitch_multiplier": {
+      "description": "Multiplies the pitch of the voice of lines with this emotion. Default 1.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "default": 1
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "arrival": {
+      "description": "How the bubble appears. A kind as a string, like \"pop\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: fade.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "fade",
+            "pop",
+            "rise",
+            "drop",
+            "unroll",
+            "unfold",
+            "jelly",
+            "burst",
+            "puff"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "fade",
+                "pop",
+                "rise",
+                "drop",
+                "unroll",
+                "unfold",
+                "jelly",
+                "burst",
+                "puff"
+              ]
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How long the move takes, in ticks (20 to a second). Only for kinds: fade, pop, rise, drop, unroll, unfold, jelly, burst, puff."
+            },
+            "start_size": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The size it starts at, as a multiple of full size. Only for kinds: pop."
+            },
+            "overshoot": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far past its end it goes before settling back. Only for kinds: pop, unroll, unfold, burst, puff."
+            },
+            "distance": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it moves. Only for kinds: rise, drop."
+            },
+            "bounciness": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much it bounces when it lands. Only for kinds: drop."
+            },
+            "squash": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much it squashes. Only for kinds: jelly."
+            },
+            "wobbles": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How many wobbles it makes. Only for kinds: jelly."
+            },
+            "shudder": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How hard it shudders. Only for kinds: burst."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "start_size"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "overshoot"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pop",
+                      "unroll",
+                      "unfold",
+                      "burst",
+                      "puff"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distance"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "rise",
+                      "drop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "bounciness"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "drop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "squash"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "jelly"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "wobbles"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "jelly"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "shudder"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "burst"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is fade. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind, fallback and ticks is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "ticks": {
+              "description": "The move's own length in ticks, in place of its effect's. Barks rounds it to whole ticks, at least 1.",
+              "type": "number",
+              "minimum": 0.5
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: fade.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/arrival/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/arrival/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "required": [
+              "typing_speed"
+            ]
+          }
+        }
+      ]
+    },
+    "leaving": {
+      "description": "How the bubble goes away. A kind as a string, like \"pop_out\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: fade.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "fade",
+            "pop_out",
+            "shrink",
+            "float_away",
+            "sink",
+            "roll_up",
+            "deflate"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "fade",
+                "pop_out",
+                "shrink",
+                "float_away",
+                "sink",
+                "roll_up",
+                "deflate"
+              ]
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How long the move takes, in ticks (20 to a second). Only for kinds: fade, pop_out, shrink, float_away, sink, roll_up, deflate."
+            },
+            "swell": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much it swells before it goes. Only for kinds: pop_out."
+            },
+            "distance": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it moves. Only for kinds: float_away, sink."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "swell"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pop_out"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distance"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "float_away",
+                      "sink"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is fade. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind, fallback and ticks is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "ticks": {
+              "description": "The move's own length in ticks, in place of its effect's. Barks rounds it to whole ticks, at least 1.",
+              "type": "number",
+              "minimum": 0.5
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: fade.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/leaving/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/leaving/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "required": [
+              "typing_speed"
+            ]
+          }
+        }
+      ]
+    },
+    "text_motion": {
+      "description": "How the letters move while the bubble is up. A kind as a string, like \"wave\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: still.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "still",
+            "wave",
+            "hop",
+            "shake",
+            "shiver",
+            "droop",
+            "wobble",
+            "pulse"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "still",
+                "wave",
+                "hop",
+                "shake",
+                "shiver",
+                "droop",
+                "wobble",
+                "pulse"
+              ]
+            },
+            "height": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How high the letters go. Only for kinds: wave, hop."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How fast it moves. Only for kinds: wave, hop, wobble, pulse."
+            },
+            "spread": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much the movement differs from letter to letter. Only for kinds: wave."
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "The gap between hops, or between spikes, as the kind says. Only for kinds: hop."
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How strong the movement is. Only for kinds: shake, shiver."
+            },
+            "every_ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How often it happens, in ticks (20 to a second). Only for kinds: shake."
+            },
+            "flinches": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How many flinches it makes. Only for kinds: shiver."
+            },
+            "sag": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it sags. Only for kinds: droop."
+            },
+            "sway": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it sways. Only for kinds: droop."
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The size of the effect. Only for kinds: wobble, pulse."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "height"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wave",
+                      "hop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "speed"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wave",
+                      "hop",
+                      "wobble",
+                      "pulse"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "spread"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wave"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "gap"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "amount"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "shake",
+                      "shiver"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "every_ticks"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "shake"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "flinches"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "shiver"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "sag"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "droop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "sway"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "droop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "size"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wobble",
+                      "pulse"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is still. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind and fallback is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: still.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/text_motion/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/text_motion/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ticks"
+                ]
+              },
+              {
+                "required": [
+                  "typing_speed"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "letters": {
+      "description": "How each letter appears as the line types out. A kind as a string, like \"fade\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: instant.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "instant",
+            "fade",
+            "drop",
+            "rise",
+            "pop",
+            "slam",
+            "slide"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "instant",
+                "fade",
+                "drop",
+                "rise",
+                "pop",
+                "slam",
+                "slide"
+              ]
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How long the move takes, in ticks (20 to a second). Only for kinds: fade, drop, rise, pop, slam, slide."
+            },
+            "distance": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it moves. Only for kinds: drop, rise, slide."
+            },
+            "overshoot": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far past its end it goes before settling back. Only for kinds: pop."
+            },
+            "start_size": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The size it starts at, as a multiple of full size. Only for kinds: slam."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "ticks"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "fade",
+                      "drop",
+                      "rise",
+                      "pop",
+                      "slam",
+                      "slide"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "distance"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "drop",
+                      "rise",
+                      "slide"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "overshoot"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "pop"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "start_size"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "slam"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is instant. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind and fallback is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: instant.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/letters/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/letters/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ticks"
+                ]
+              },
+              {
+                "required": [
+                  "typing_speed"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "bubble_motion": {
+      "description": "How the whole bubble moves while it is up. A kind as a string, like \"bob\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: still.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "still",
+            "bob",
+            "breathe",
+            "shake",
+            "shiver",
+            "sink"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "still",
+                "bob",
+                "breathe",
+                "shake",
+                "shiver",
+                "sink"
+              ]
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How strong the movement is. Only for kinds: bob, breathe, shake, shiver, sink."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How fast it moves. Only for kinds: bob, breathe."
+            },
+            "every_ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How often it happens, in ticks (20 to a second). Only for kinds: shake."
+            },
+            "sway": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How far it sways. Only for kinds: sink."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "amount"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "bob",
+                      "breathe",
+                      "shake",
+                      "shiver",
+                      "sink"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "speed"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "bob",
+                      "breathe"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "every_ticks"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "shake"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "sway"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "sink"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is still. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind and fallback is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: still.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/bubble_motion/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/bubble_motion/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ticks"
+                ]
+              },
+              {
+                "required": [
+                  "typing_speed"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "on_typing": {
+      "description": "What the bubble does as words or letters are typed. A kind as a string, like \"hop_each_word\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: nothing.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "nothing",
+            "hop_each_word",
+            "hop_each_letter",
+            "squash_each_word",
+            "jolt_each_word"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "nothing",
+                "hop_each_word",
+                "hop_each_letter",
+                "squash_each_word",
+                "jolt_each_word"
+              ]
+            },
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How strong the movement is. Only for kinds: hop_each_word, hop_each_letter, squash_each_word, jolt_each_word."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "amount"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "hop_each_word",
+                      "hop_each_letter",
+                      "squash_each_word",
+                      "jolt_each_word"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is nothing. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind and fallback is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: nothing.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/on_typing/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/on_typing/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ticks"
+                ]
+              },
+              {
+                "required": [
+                  "typing_speed"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "emphasis": {
+      "description": "What a word marked as emphasised does. Barks's default emotion uses swell with size 1.5. A kind as a string, like \"stretch\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: swell (size 1.5).",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "nothing",
+            "stretch",
+            "swell",
+            "stamp"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "nothing",
+                "stretch",
+                "swell",
+                "stamp"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How wide the word stretches. Only for kinds: stretch."
+            },
+            "size": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The size of the effect. Only for kinds: swell, stamp."
+            },
+            "typing_speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "The typing speed inside the word, as a multiple of the normal speed. Only for kinds: stretch, swell, stamp."
+            },
+            "hold_ticks": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How long the word stays big before it settles back, in ticks. Ignored when until_it_goes is true. Only for kinds: stretch, swell."
+            },
+            "snap_back": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How hard the word snaps back: an overshoot, as a fraction of the stretch. On the way back each letter dips below its normal room by snap_back times (width - 1), stopping at no room at all, 0.21 with the defaults, measured on the letter, not the bubble. Only for kinds: stretch."
+            },
+            "bounce_back": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How much the word bounces back: an overshoot, as a fraction of the swell. On the way back each letter dips below its normal room by bounce_back times (size - 1), across and up, stopping at no room at all, 0.24 with the defaults, measured on the letter, not the bubble. Only for kinds: swell."
+            },
+            "ticks": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "How long the move takes, in ticks (20 to a second). Only for kinds: stamp."
+            },
+            "jolt": {
+              "type": "number",
+              "minimum": 0,
+              "description": "How hard the bubble jolts. Only for kinds: stamp."
+            },
+            "until_it_goes": {
+              "type": "boolean",
+              "description": "true holds the word big until the bubble goes. Only stretch and swell have it: on any other kind true is an error. Takes the place of hold_ticks."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "width"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stretch"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "size"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "swell",
+                      "stamp"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "typing_speed"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stretch",
+                      "swell",
+                      "stamp"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "hold_ticks"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stretch",
+                      "swell"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "snap_back"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stretch"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "bounce_back"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "swell"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "ticks"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stamp"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "jolt"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stamp"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "until_it_goes"
+                ],
+                "properties": {
+                  "until_it_goes": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "stretch",
+                      "swell"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is swell (size 1.5). Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind, fallback and typing_speed is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "typing_speed": {
+              "description": "How fast the move types emphasised words, as a factor of the line's speed, in place of its effect's.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: swell (size 1.5).",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/emphasis/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/emphasis/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "required": [
+              "ticks"
+            ]
+          }
+        }
+      ]
+    },
+    "edge": {
+      "description": "The outline of the bubble. A kind as a string, like \"spiky\", or an object with kind and numbers. Or a mod's move: an effect's id, like \"mymod:sway\", or an object with that id as kind, its settings and a fallback. Not written: plain.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "plain",
+            "spiky",
+            "puffy",
+            "wobbly",
+            "droopy"
+          ]
+        },
+        {
+          "type": "object",
+          "description": "A kind with numbers of its own. Numbers left out keep the kind's defaults. A number the kind does not have is an error.",
+          "properties": {
+            "kind": {
+              "description": "Which move. The numbers below apply to some kinds only.",
+              "enum": [
+                "plain",
+                "spiky",
+                "puffy",
+                "wobbly",
+                "droopy"
+              ]
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The size of the effect. Only for kinds: spiky, puffy."
+            },
+            "gap": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The gap between hops, or between spikes, as the kind says. Only for kinds: spiky."
+            },
+            "flicker": {
+              "type": "boolean",
+              "description": "Whether the spikes flicker. Only for kinds: spiky."
+            },
+            "amount": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How strong the movement is. Only for kinds: wobbly."
+            },
+            "speed": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How fast it moves. Only for kinds: wobbly."
+            },
+            "sag": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How far it sags. Only for kinds: droopy."
+            },
+            "drip": {
+              "type": "boolean",
+              "description": "Whether the bubble drips. Only for kinds: droopy."
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "size"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "spiky",
+                      "puffy"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "gap"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "spiky"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "flicker"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "spiky"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "amount"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wobbly"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "speed"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "wobbly"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "sag"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "droopy"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "drip"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "droopy"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A mod's move: the id of an effect a mod registered for this part, with its settings' defaults. Its fallback is plain. Where no mod registered it for this part, the server loads the emotion with the fallback here, and tells the problem.",
+          "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+          "not": {
+            "pattern": "^barks:"
+          }
+        },
+        {
+          "type": "object",
+          "description": "A mod's move with settings of its own and a fallback. Every key but kind and fallback is a setting, a number, by the name the effect declares it with. Where no mod registered the effect for this part, or it declares no such setting, the server loads the emotion with the fallback here, and tells the problem.",
+          "properties": {
+            "kind": {
+              "description": "The id of an effect a mod registered for this part, like \"mymod:sway\".",
+              "type": "string",
+              "pattern": "^[a-z0-9_.-]+:[a-z0-9_.-]+$",
+              "not": {
+                "pattern": "^barks:"
+              }
+            },
+            "fallback": {
+              "description": "Barks's own move, which a player gets where the mod's can't be drawn, and a player on a Barks older than 0.16 always. A kind as a string, or an object with kind and numbers. Not written: plain.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/edge/oneOf/0"
+                },
+                {
+                  "$ref": "#/$defs/edge/oneOf/1"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "pattern": "^(kind|fallback|[a-z][a-z0-9_]{0,31})$"
+          },
+          "maxProperties": 19,
+          "if": {
+            "not": {
+              "required": [
+                "fallback"
+              ]
+            }
+          },
+          "then": {
+            "maxProperties": 18
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "ticks"
+                ]
+              },
+              {
+                "required": [
+                  "typing_speed"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

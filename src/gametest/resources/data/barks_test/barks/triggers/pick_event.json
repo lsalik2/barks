@@ -1,0 +1,7 @@
+{
+  "on": "event",
+  "event": "barks_test:pick_event",
+  "who": { "type": "minecraft:villager", "tag": "pick_event" },
+  "conversation": "barks_test:pick_event",
+  "role": "teller"
+}

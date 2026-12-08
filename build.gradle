@@ -1,0 +1,171 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+fabricApi {
+	// Game tests (src/gametest). Client game tests drive a real dev client and save screenshots to
+	// build/run/clientGameTest/screenshots. Server game tests (the @GameTest methods of the test mod's fabric-gametest
+	// entrypoints) run on a headless game test server with ./gradlew runGameTest, which check, and so build and CI, also run.
+	configureTests {
+		createSourceSet = true
+		modId = "barks-test"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+// Headless client game tests: where an Xvfb is installed (in ~/.local/bin or /usr/bin), runClientGameTest
+// starts its own virtual display and runs the client there, so screenshots still render but no window opens on the
+// desktop. -Pheadless=false uses the real display. CI runs the client tests under xvfb-run already, so it stays off there.
+def xvfbExecutable = [new File(System.getProperty("user.home"), ".local/bin/Xvfb"), new File("/usr/bin/Xvfb")].find { it.canExecute() }
+def headlessProperty = providers.gradleProperty("headless").orNull
+def headlessTests = headlessProperty != null ? headlessProperty.toBoolean() : (xvfbExecutable != null && System.getenv("CI") == null)
+
+// Holds the Xvfb process of a headless run and stops it when the build ends, whether the tests passed or not.
+abstract class XvfbDisplay implements org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None>, AutoCloseable {
+	Process process
+
+	@Override
+	void close() {
+		process?.destroy()
+	}
+}
+def xvfbDisplay = gradle.sharedServices.registerIfAbsent("xvfbDisplay", XvfbDisplay) {}
+
+tasks.matching { it.name == "runClientGameTest" }.configureEach {
+	usesService(xvfbDisplay)
+	doFirst {
+		// Xvfb's GLX offers no visual the client accepts, so the client would log a failed OpenGL start and fall back to Vulkan
+		// (Mesa's software lavapipe): headless here and on CI (whose job installs Mesa's Vulkan driver), it starts on Vulkan.
+		if (headlessTests || System.getenv("CI") != null) args("--graphicsBackend", "vulkan")
+		if (!headlessTests) return
+		// (a heap cap, so two headless runs fit side by side on this machine: Java's default is a quarter of the RAM)
+		jvmArgs("-Xmx2G")
+		if (xvfbExecutable == null) throw new GradleException("-Pheadless needs Xvfb (~/.local/bin/Xvfb or /usr/bin/Xvfb)")
+		// The first display number with no X lock file; the socket is Linux's abstract one, since WSLg's /tmp/.X11-unix
+		// is read-only.
+		int display = (99..199).find { !new File("/tmp/.X${it}-lock").exists() }
+		def log = file("build/xvfb.log")
+		log.parentFile.mkdirs()
+		def process = new ProcessBuilder(xvfbExecutable.path, ":${display}", "-screen", "0", "1920x1080x24", "-nolisten", "tcp")
+			.redirectErrorStream(true).redirectOutput(log).start()
+		xvfbDisplay.get().process = process
+		def socket = "@/tmp/.X11-unix/X${display}"
+		def ready = (1..50).any {
+			if (!process.alive) return false
+			if (new File("/proc/net/unix").readLines().any { it.endsWith(socket) }) return true
+			sleep(100)
+			false
+		}
+		if (!ready) throw new GradleException("Xvfb did not start on :${display} (see ${project.relativePath(log)}); -Pheadless=false uses the real display")
+		logger.lifecycle("Headless: the client runs on Xvfb display :${display} (-Pheadless=false for a window)")
+		environment("DISPLAY", ":${display}")
+		// SDL picks Wayland (WSLg) over X11 when it can, which would open the window on the desktop after all.
+		environment.remove("WAYLAND_DISPLAY")
+		environment("SDL_VIDEO_DRIVER", "x11")
+		environment("SDL_VIDEODRIVER", "x11")
+	}
+}
+
+// Additions for the maintainer's own runs, when present.
+if (file("local.gradle").exists()) apply from: "local.gradle"
+
+// Loom clears the client game tests' folder (build/run/clientGameTest, screenshots included) before every run task. Only a
+// client game test run needs it cleared, so build (through runGameTest), runServer and runClient leave the screenshots be.
+// Loom never clears the server game tests' folder (build/run/gameTest), so it is cleared before each of their runs: they
+// always start from a new world and default config, as on CI, never from a file an earlier run wrote.
+def taskGraph = gradle.taskGraph
+tasks.matching { it.name == "deleteGameTestRunDir" }.configureEach {
+	onlyIf("a client game test run is starting") { taskGraph.hasTask(":runClientGameTest") }
+}
+def deleteServerGameTestRunDir = tasks.register("deleteServerGameTestRunDir", Delete) {
+	group = "fabric"
+	description = "Clears the server game tests' folder (build/run/gameTest) before a runGameTest"
+	delete file("build/run/gameTest")
+}
+tasks.matching { it.name == "runGameTest" }.configureEach {
+	dependsOn deleteServerGameTestRunDir
+}
+
+repositories {
+	// Mod Menu, for its config button (an optional dependency: only its API is compiled against)
+	maven {
+		url = "https://maven.terraformersmc.com/releases/"
+		content {
+			includeGroup "com.terraformersmc"
+		}
+	}
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+	// Mod Menu stays optional: compiled against, never in the jar or a run
+	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") {
+		transitive = false
+	}
+
+	testImplementation platform("org.junit:junit-bom:5.13.4")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+	// Checks the examples against the JSON Schemas (SchemasTest); not in the jar
+	testImplementation "com.networknt:json-schema-validator:1.5.9"
+}
+
+test {
+	useJUnitPlatform()
+	// The examples and schemas are read by SchemasTest, so changing one reruns the tests
+	inputs.dir("docs/examples")
+	inputs.dir("docs/schemas")
+}
+
+processResources {
+	inputs.property "version", project.version
+
+	// The JSON Schemas for the data files, for editors and for packs that want to check their files
+	from("docs/schemas") {
+		into "barks/schemas"
+	}
+
+	filesMatching("fabric.mod.json") {
+		expand "version": inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	withSourcesJar()
+	withJavadocJar()
+
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Only the public API is documented, and a public API member without Javadoc fails the build.
+javadoc {
+	include "net/slk/barks/api/**"
+	options.addBooleanOption("Xdoclint:all", true)
+	options.addBooleanOption("Werror", true)
+}
+
+jar {
+	inputs.property "archivesName", project.base.archivesName
+
+	from("LICENSE") {
+		rename { "${it}_${inputs.properties.archivesName}"}
+	}
+}

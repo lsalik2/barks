@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "crier": { "type": "minecraft:villager", "tag": "long_banter" }
+  },
+  "steps": [
+    { "role": "crier", "text": "Gather round, all of you!" },
+    { "wait": "listen", "timeout": 400 },
+    { "role": "crier", "text": "That's all for today." }
+  ]
+}

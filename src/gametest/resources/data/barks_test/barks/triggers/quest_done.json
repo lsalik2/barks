@@ -1,0 +1,6 @@
+{
+  "on": "event",
+  "event": "barks_test:quest_done",
+  "who": { "type": "minecraft:villager", "tag": "smith" },
+  "lines": [ { "text": "Word travels fast. Well done!" } ]
+}

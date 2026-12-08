@@ -1,0 +1,417 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/skin.schema.json",
+  "title": "Barks skin",
+  "description": "A skin file, assets/<namespace>/barks/skins/<path>.json, in a resource pack. Its id is <namespace>:<path>. A skin is a picture and this file, which says where each part of a bubble is on the picture and how its text looks. Every piece is a rectangle on the picture, in pixels from its top left, and one pixel of the picture is one font pixel of the bubble. texture, box, tail and text are required; a part the file leaves out is drawn by Barks from the parts it has.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "texture": {
+      "$ref": "#/$defs/identifier",
+      "description": "The picture, as an id: mypack:barks/wood_sign is the picture assets/mypack/textures/barks/wood_sign.png."
+    },
+    "box": {
+      "$ref": "#/$defs/box",
+      "description": "The box's art. Its corners are drawn as they are, and the edges between them and the middle repeat to fit the line, never stretched."
+    },
+    "outline": {
+      "$ref": "#/$defs/insets",
+      "description": "How far in from each side of the box's art the outline sits. What is outside it, like a drawn shadow or a sign's chains, is overhang, drawn as it is; it must lie in the corners. Barks measures depth from the outline: where emotion edges are cut in, where the tail joins and where a reply's gold band sits. At most 64 on a side. Default 0: the art's outer ring is the outline."
+    },
+    "tail": {
+      "$ref": "#/$defs/tail",
+      "description": "The tail's art, which hangs from the middle of the box's bottom."
+    },
+    "tab": {
+      "$ref": "#/$defs/tab",
+      "description": "The name tab's art: a box of its own over the box's top left, holding the speaker's name. Without it, Barks draws a tab in the colours of the box's art."
+    },
+    "text": {
+      "$ref": "#/$defs/text",
+      "description": "How the text looks."
+    },
+    "padding": {
+      "$ref": "#/$defs/insets",
+      "description": "The space between the text and the box's outline on each side, at most 64. Default: on each side, the biggest corner less the outline of every box the skin draws (the box, each shape's and each edge's box, and the reply's box), so the text sits on no box's corners."
+    },
+    "shapes": {
+      "type": "object",
+      "description": "Art for a shape, in place of the box's and the tail's: Barks then draws none of its thought dots or shout jags. A shape's size and fading still apply: a shout is 25% bigger, a whisper 20% smaller and fainter. A shape without art is the skin's box and tail, with Barks's dots or jags. Speech is no key: a speech bubble is the box and the tail.",
+      "properties": {
+        "thought": {
+          "$ref": "#/$defs/part",
+          "description": "Art for a thought."
+        },
+        "shout": {
+          "$ref": "#/$defs/part",
+          "description": "Art for a shout."
+        },
+        "whisper": {
+          "$ref": "#/$defs/part",
+          "description": "Art for a whisper."
+        }
+      },
+      "additionalProperties": false
+    },
+    "edges": {
+      "type": "object",
+      "description": "Art for an emotion's edge, drawn with that edge: Barks then adds none of the edge itself, and the art doesn't bend; it moves only through the skin's frames. An edge without art is cut into the skin's outline by Barks. When a shape and an edge both have art, the edge's box and tail are drawn, and a box or a tail only the shape draws is the shape's; a shout whose edge has art has no jags. Plain is no key: a plain edge is the box and the tail.",
+      "properties": {
+        "spiky": {
+          "$ref": "#/$defs/part",
+          "description": "Art for the spiky edge."
+        },
+        "puffy": {
+          "$ref": "#/$defs/part",
+          "description": "Art for the puffy edge."
+        },
+        "wobbly": {
+          "$ref": "#/$defs/part",
+          "description": "Art for the wobbly edge."
+        },
+        "droopy": {
+          "$ref": "#/$defs/part",
+          "description": "Art for the droopy edge."
+        }
+      },
+      "additionalProperties": false
+    },
+    "reply": {
+      "$ref": "#/$defs/reply",
+      "description": "Art for reply bubbles, which have no tail. Without it, a reply is the skin's box."
+    },
+    "animation": {
+      "$ref": "#/$defs/animation",
+      "description": "The frames the picture is in, stacked down it as vanilla's animated textures are. Every part moves together. Without it, the skin is a still picture."
+    },
+    "player_choice": {
+      "type": "boolean",
+      "description": "Whether the skin joins the player's style list. A mod's skin meant only for its own NPCs sets false. Default true.",
+      "default": true
+    },
+    "name": {
+      "$ref": "#/$defs/name",
+      "description": "A translation key for the skin's name in the style list."
+    }
+  },
+  "required": [
+    "texture",
+    "box",
+    "tail",
+    "text"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:wood_sign. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "A name; it can't be blank.",
+      "pattern": "\\S"
+    },
+    "place": {
+      "type": "integer",
+      "description": "A number of pixels, 0 or more.",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "inset": {
+      "type": "integer",
+      "description": "A number of pixels, from 0 to 64.",
+      "minimum": 0,
+      "maximum": 64
+    },
+    "size": {
+      "type": "integer",
+      "description": "A piece's width or height in pixels, from 1 to 256.",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "count": {
+      "type": "integer",
+      "description": "A number, 1 or more.",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "sides": {
+      "description": "A number of pixels on each side: one number for every side, or one per side.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/place"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/place",
+              "description": "On the left."
+            },
+            "top": {
+              "$ref": "#/$defs/place",
+              "description": "At the top."
+            },
+            "right": {
+              "$ref": "#/$defs/place",
+              "description": "On the right."
+            },
+            "bottom": {
+              "$ref": "#/$defs/place",
+              "description": "At the bottom."
+            }
+          },
+          "required": [
+            "left",
+            "top",
+            "right",
+            "bottom"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "insets": {
+      "description": "A number of pixels on each side, each from 0 to 64: one number for every side, or one per side.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/inset"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/inset",
+              "description": "On the left."
+            },
+            "top": {
+              "$ref": "#/$defs/inset",
+              "description": "At the top."
+            },
+            "right": {
+              "$ref": "#/$defs/inset",
+              "description": "On the right."
+            },
+            "bottom": {
+              "$ref": "#/$defs/inset",
+              "description": "At the bottom."
+            }
+          },
+          "required": [
+            "left",
+            "top",
+            "right",
+            "bottom"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "color": {
+      "type": "string",
+      "description": "A colour, \"#RRGGBB\", or \"#AARRGGBB\" with its alpha first.",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "box": {
+      "type": "object",
+      "description": "A box's art: its piece of the picture, and its corners. Each pair of opposite corners must leave at least one pixel of middle between them.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's left column."
+        },
+        "y": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's top row, on the first frame."
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "How many columns the piece has."
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "How many rows the piece has."
+        },
+        "corner": {
+          "$ref": "#/$defs/sides",
+          "description": "How far the corners reach in from each side. They are drawn as they are; the edges between them and the middle repeat."
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "corner"
+      ],
+      "additionalProperties": false
+    },
+    "tail": {
+      "type": "object",
+      "description": "A tail's art: its piece of the picture, and where it joins the box.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's left column."
+        },
+        "y": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's top row, on the first frame."
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "How many columns the piece has."
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "How many rows the piece has."
+        },
+        "overlap": {
+          "$ref": "#/$defs/place",
+          "description": "How many of the tail's top rows lie over the box's bottom rows; no more than its height. Default 1.",
+          "default": 1
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "additionalProperties": false
+    },
+    "tab": {
+      "type": "object",
+      "description": "The name tab's art: its piece of the picture and its corners, fitted to the name as the box is to the line, and where it sits on the box.",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's left column."
+        },
+        "y": {
+          "$ref": "#/$defs/place",
+          "description": "The piece's top row, on the first frame."
+        },
+        "width": {
+          "$ref": "#/$defs/size",
+          "description": "How many columns the piece has."
+        },
+        "height": {
+          "$ref": "#/$defs/size",
+          "description": "How many rows the piece has."
+        },
+        "corner": {
+          "$ref": "#/$defs/sides",
+          "description": "How far the corners reach in from each side. They are drawn as they are, the edges between them and the middle repeat, and the name sits inside them."
+        },
+        "inset": {
+          "$ref": "#/$defs/inset",
+          "description": "How many pixels the tab's left edge is in from the box's, at most 64. Default 6.",
+          "default": 6
+        },
+        "overlap": {
+          "$ref": "#/$defs/place",
+          "description": "How many of the box's top rows the tab covers; no more than its height. Default 4.",
+          "default": 4
+        },
+        "text": {
+          "$ref": "#/$defs/color",
+          "description": "The name's colour. Default white, \"#FFFFFF\".",
+          "default": "#FFFFFF"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height",
+        "corner"
+      ],
+      "additionalProperties": false
+    },
+    "text": {
+      "type": "object",
+      "description": "How the text looks.",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color",
+          "description": "The text's colour."
+        },
+        "shadow": {
+          "type": "boolean",
+          "description": "Whether the text has a shadow. Default false.",
+          "default": false
+        },
+        "light": {
+          "type": "boolean",
+          "description": "Whether the art is light, so named colours, like <gold>, take the darker shades they have on light styles, like Parchment, and stay readable. Default false.",
+          "default": false
+        },
+        "centered": {
+          "type": "boolean",
+          "description": "Whether each row is centred in the text block; false starts each row at the block's left. Either way the block sits in the middle of a box widened for a name tab, or made bigger than the text by the corners. Default true.",
+          "default": true
+        }
+      },
+      "required": [
+        "color"
+      ],
+      "additionalProperties": false
+    },
+    "part": {
+      "type": "object",
+      "description": "A shape's or an edge's own art: a box, a tail or both. A box or a tail it leaves out is the skin's own, or, for an edge, the shape's when the shape has art for it.",
+      "minProperties": 1,
+      "properties": {
+        "box": {
+          "$ref": "#/$defs/box",
+          "description": "The box's art for it."
+        },
+        "tail": {
+          "$ref": "#/$defs/tail",
+          "description": "The tail's art for it."
+        }
+      },
+      "additionalProperties": false
+    },
+    "reply": {
+      "type": "object",
+      "description": "Art for reply bubbles, which have no tail.",
+      "properties": {
+        "box": {
+          "$ref": "#/$defs/box",
+          "description": "The box's art for replies. Without it, a reply is the skin's box."
+        },
+        "band": {
+          "$ref": "#/$defs/place",
+          "description": "How many pixels inside the outline the aimed reply's gold band sits. Default 1.",
+          "default": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "animation": {
+      "type": "object",
+      "description": "The frames a picture is in. Each frame is the picture's height over their number, and every piece is on the first frame, each frame having its own copy a frame's height further down.",
+      "properties": {
+        "frames": {
+          "$ref": "#/$defs/count",
+          "description": "How many frames there are. They must divide the picture's height."
+        },
+        "frame_time": {
+          "$ref": "#/$defs/count",
+          "description": "How many ticks each frame shows for (20 to a second). Default 1.",
+          "default": 1
+        }
+      },
+      "required": [
+        "frames"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

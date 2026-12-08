@@ -1,0 +1,6 @@
+{
+  "on": "place",
+  "place": { "position": { "y": { "min": 100, "max": 110 } } },
+  "speaker": { "screen": [0.5, 0.2] },
+  "lines": [ { "text": "The old ruins. Something stirs below." } ]
+}

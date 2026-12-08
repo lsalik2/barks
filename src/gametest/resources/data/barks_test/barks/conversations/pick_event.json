@@ -1,0 +1,21 @@
+{
+  "start": "ask",
+  "roles": {
+    "teller": { "type": "minecraft:villager", "tag": "pick_event" }
+  },
+  "moments": {
+    "ask": {
+      "lines": [ { "role": "teller", "text": "Left or right?" } ],
+      "replies": [
+        {
+          "id": "left",
+          "text": "Left.",
+          "set_marks": [ { "mark": "barks_test:went_left", "shared": true } ],
+          "run": "tag @s add barks_test_went_left",
+          "end": true
+        },
+        { "id": "right", "text": "Right.", "end": true }
+      ]
+    }
+  }
+}

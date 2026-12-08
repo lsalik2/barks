@@ -1,0 +1,7 @@
+{
+  "on": "event",
+  "event": "barks_test:conversation_ended",
+  "who": { "type": "minecraft:villager", "tag": "conversation_ended" },
+  "conversation": "barks_test:farewell",
+  "role": "teller"
+}

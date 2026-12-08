@@ -1,0 +1,988 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/trigger.schema.json",
+  "title": "Barks trigger",
+  "description": "A trigger file, data/<namespace>/barks/triggers/<path>.json. Its id is <namespace>:<path>. What makes an NPC, a place or the world start a conversation, a scene or a line: on says when it fires, who which NPCs, and exactly one of conversation, scene and lines what plays. A file replaces the trigger of the same id from an earlier pack or from a mod's Java.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "on": {
+      "description": "When it fires. right_click (the default): a player right-clicks the NPC. near: a player comes within distance of the NPC. place: a player's feet enter the place. hurt: the NPC is hurt. death: the NPC dies. idle: every so often, while a player is within distance. nightfall and daybreak: it turns dark or light outside, in the level. rain_starts and rain_stops: it starts or stops raining in the level. advancement: a player earns the advancement. event: /bark fire or a mod's Java fires the event for a player. right_click, near, place, advancement and event always have a player; hurt and death have one when a player dealt the blow; idle, nightfall, daybreak, rain_starts and rain_stops never do.",
+      "enum": [
+        "right_click",
+        "near",
+        "place",
+        "hurt",
+        "death",
+        "idle",
+        "nightfall",
+        "daybreak",
+        "rain_starts",
+        "rain_stops",
+        "advancement",
+        "event"
+      ],
+      "default": "right_click"
+    },
+    "who": {
+      "$ref": "#/$defs/who",
+      "description": "The NPCs it fires on. Without who, a trigger that plays a conversation or scene fires on the NPCs that match the role it plays. Every trigger but place, advancement and event is about an NPC, so it needs who or a role. A place or advancement trigger with who plays through the nearest free match within distance of the player; an event trigger with who through the NPC that /bark fire or the mod's Java names, or with none named, the nearest free match."
+    },
+    "conversation": {
+      "$ref": "#/$defs/identifier",
+      "description": "The id of the conversation it starts, like mypack:smith. The trigger's NPC plays its role; the others are found as it starts. A trigger plays exactly one of conversation, scene and lines. A trigger that never has a player can't start a conversation, and a death trigger plays only lines."
+    },
+    "scene": {
+      "$ref": "#/$defs/identifier",
+      "description": "The id of the scene it plays, like mypack:banter. The trigger's NPC plays its role; the others are found as it starts. A trigger plays exactly one of conversation, scene and lines, and a death trigger plays only lines."
+    },
+    "lines": {
+      "type": "array",
+      "description": "Lines, of which one whose checks hold is picked at random and said by the trigger's NPC, or its speaker. A trigger plays exactly one of conversation, scene and lines. A death trigger's line is said from where the NPC died.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "role": {
+      "$ref": "#/$defs/name",
+      "description": "The role the trigger's NPC plays in the conversation or scene. A trigger with who needs it unless that file has exactly one role that matches entities. Without who, the role's match says which NPCs it fires on. Lines have no roles, so a trigger that plays lines has no role."
+    },
+    "speaker": {
+      "$ref": "#/$defs/speaker",
+      "description": "Who says the lines of a place or event trigger with no who, and of no other trigger. A place trigger's lines need who or a speaker. An event trigger's lines with neither are said by the NPC that /bark fire or the mod's Java names, and play nothing when it names none."
+    },
+    "checks": {
+      "$ref": "#/$defs/checks",
+      "description": "Checks that must hold for it to fire, for the player it fires for. A trigger that never has a player (idle, nightfall, daybreak, rain_starts and rain_stops) can't have any. A hurt or death trigger's checks don't hold when no player dealt the blow."
+    },
+    "priority": {
+      "description": "Of the triggers that match, the higher priority fires first. Among equals, who with a tag and a type comes first, then who with one of them, then none; then the trigger with more checks; then the lower id. The first that may fire and starts what it plays wins. Default 0.",
+      "type": "integer",
+      "default": 0
+    },
+    "once": {
+      "description": "true: it fires once only, for each NPC and player (with shared, for each player). It is used up only when what it plays starts. A trigger that never has a player can't have it. Default false.",
+      "type": "boolean",
+      "default": false
+    },
+    "wait": {
+      "$ref": "#/$defs/time",
+      "description": "How long after it fires before it may fire again, like \"30s\": for each NPC and player (with shared, for each player), in game time, which stands still while the server is off. It counts only when what it plays starts."
+    },
+    "shared": {
+      "description": "true counts once and wait in the player's shared memory, so firing with one NPC counts for all of them. Default false: counted for each NPC the player meets.",
+      "type": "boolean",
+      "default": false
+    },
+    "sneak_skips": {
+      "description": "Only for right_click: true lets a sneaking player's right-click do its usual action without firing it. It also decides whether a sneaking click gets past the NPC, on to its usual action, while the trigger's conversation or scene plays: false keeps the NPC held against it. Default true.",
+      "type": "boolean",
+      "default": true
+    },
+    "hand_off": {
+      "description": "Only for right_click: true lets the click go on to its usual action, such as trading. Lines are said as it happens; a conversation or scene does it as it reaches its end, if the player is still in reach. Default false.",
+      "type": "boolean",
+      "default": false
+    },
+    "distance": {
+      "description": "How far from a player the NPC may be, in blocks. near fires as a player comes this close; idle chatters only this close to a player; place, advancement, event and the world events play through the nearest match this close. A right-click, hurt or death trigger doesn't use it. Positive, and at most 128. Default 5 for near, else 16.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 128
+    },
+    "every": {
+      "$ref": "#/$defs/time",
+      "description": "Only for idle, and needed there: how often each matching NPC near a player says a line, like \"30s\". Each wait is every times a random 0.5 to 1.5, and the first, as the NPC is first seen, 0 to 1 times every. Rounded to whole ticks, it is above zero: at least 0.5t, or 0.025s.",
+      "not": {
+        "pattern": "^0+((\\.[0-4][0-9]*)?t|(\\.(0([01][0-9]*)?|02([0-4][0-9]*)?))?s|(\\.(0{1,3}|000[0-3][0-9]*|0004(0[0-9]*|16*([0-5][0-9]*)?)?))?m|(\\.(0{1,4}|0000[01][0-9]*|00002(0([0-7][0-9]*|83*([0-2][0-9]*)?)?)?))?d)$"
+      }
+    },
+    "place": {
+      "$ref": "#/$defs/place",
+      "description": "Only for place, and needed there: where it fires, tested at the player's feet. It fires each time they go from outside to inside; a player who joins, respawns or changes dimension inside it must leave first."
+    },
+    "advancement": {
+      "$ref": "#/$defs/identifier",
+      "description": "Only for advancement, and needed there: the advancement's id, like minecraft:story/mine_diamond. It fires as the player earns it. Its lines need who, as nothing else could say them."
+    },
+    "event": {
+      "$ref": "#/$defs/identifier",
+      "description": "Only for event, and needed there: the event's id, like mypack:quest_done. /bark fire <event> <player> [<npc>] or a mod's Java (BarkTriggers.fire) fires it for a player."
+    },
+    "enabled": {
+      "description": "false switches off the trigger of this file's id, an earlier pack's or one a mod registered in Java. Nothing else in the file is read, so {\"enabled\": false} alone does it. This schema still checks each other key as a trigger's, though not that they make a whole trigger, so an editor flags a misspelled key or a bad value that Barks ignores here. Default true.",
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "additionalProperties": false,
+  "if": {
+    "required": [
+      "enabled"
+    ],
+    "properties": {
+      "enabled": {
+        "const": false
+      }
+    }
+  },
+  "else": {
+    "allOf": [
+      {
+        "oneOf": [
+          {
+            "required": [
+              "conversation"
+            ]
+          },
+          {
+            "required": [
+              "scene"
+            ]
+          },
+          {
+            "required": [
+              "lines"
+            ]
+          }
+        ]
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "const": "idle"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "every"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "every"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "const": "place"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "place"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "place"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "const": "advancement"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "advancement"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "advancement"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "const": "event"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "event"
+          ]
+        },
+        "else": {
+          "not": {
+            "required": [
+              "event"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "not": {
+                "const": "right_click"
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "sneak_skips": {
+              "const": true
+            },
+            "hand_off": {
+              "const": false
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "enum": [
+                "idle",
+                "nightfall",
+                "daybreak",
+                "rain_starts",
+                "rain_stops"
+              ]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "checks": {
+              "maxItems": 0
+            },
+            "once": {
+              "const": false
+            },
+            "lines": {
+              "items": {
+                "properties": {
+                  "checks": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "conversation"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "const": "death"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "lines"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "speaker"
+          ]
+        },
+        "then": {
+          "required": [
+            "on",
+            "lines"
+          ],
+          "properties": {
+            "on": {
+              "enum": [
+                "place",
+                "event"
+              ]
+            }
+          },
+          "not": {
+            "required": [
+              "who"
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on",
+            "lines"
+          ],
+          "properties": {
+            "on": {
+              "const": "place"
+            }
+          }
+        },
+        "then": {
+          "anyOf": [
+            {
+              "required": [
+                "who"
+              ]
+            },
+            {
+              "required": [
+                "speaker"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on",
+            "lines"
+          ],
+          "properties": {
+            "on": {
+              "const": "advancement"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "who"
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "on"
+          ],
+          "properties": {
+            "on": {
+              "enum": [
+                "place",
+                "advancement",
+                "event"
+              ]
+            }
+          }
+        },
+        "else": {
+          "anyOf": [
+            {
+              "required": [
+                "who"
+              ]
+            },
+            {
+              "required": [
+                "role"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "required": [
+            "lines"
+          ]
+        },
+        "then": {
+          "not": {
+            "required": [
+              "role"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "description": "A name; it can't be blank.",
+      "pattern": "\\S"
+    },
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:stern. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "text": {
+      "description": "A text. A JSON string is literal text, in which Barks's tags like <wave>…</wave> work. Anything else is a text component as Minecraft's JSON writes it, like {\"translate\": \"a.b\", \"fallback\": \"...\"}.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "minItems": 1
+        }
+      ]
+    },
+    "time": {
+      "type": "string",
+      "description": "A time: a number and a unit, like \"30s\" or \"1.5d\". The unit is t (ticks), s (seconds, 20 ticks), m (minutes, 1200 ticks) or d (Minecraft days, 24000 ticks).",
+      "pattern": "^[0-9]+(\\.[0-9]+)?[tsmd]$"
+    },
+    "who": {
+      "type": "object",
+      "description": "An entity with this tag, of this type; at least one of the two. It never matches a player.",
+      "properties": {
+        "tag": {
+          "$ref": "#/$defs/name",
+          "description": "A tag the entity has, as /tag gives one."
+        },
+        "type": {
+          "$ref": "#/$defs/identifier",
+          "description": "The entity's type, like minecraft:villager. Never minecraft:player: a trigger is for a player, never about one. An id that is not an entity type makes the file a problem.",
+          "not": {
+            "enum": [
+              "minecraft:player",
+              "player"
+            ]
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "tag"
+          ]
+        },
+        {
+          "required": [
+            "type"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "speaker": {
+      "description": "Who says lines when there is no NPC: \"player\", the player it fired for; or a block, a point, or a spot on the player's screen. The block or point is in the player's level.",
+      "oneOf": [
+        {
+          "const": "player"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "block": {
+              "description": "The block's position [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "block"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "point": {
+              "description": "A point [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "point"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "description": "A spot on the player's screen [x, y], each from 0 (left, top) to 1 (right, bottom).",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "screen"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "line": {
+      "type": "object",
+      "description": "A line the trigger's NPC, or its speaker, may say: a text and any line option.",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "What it says. Required."
+        },
+        "emotion": {
+          "$ref": "#/$defs/identifier",
+          "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+        },
+        "voice": {
+          "$ref": "#/$defs/identifier",
+          "description": "The voice's id: one a file defines, or one a mod registered in Java."
+        },
+        "shape": {
+          "description": "The bubble's shape.",
+          "enum": [
+            "speech",
+            "thought",
+            "shout",
+            "whisper"
+          ]
+        },
+        "tint": {
+          "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "typing_speed": {
+          "description": "How fast the line types, in characters per second.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duration": {
+          "description": "How long the line stays up once typed, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "thinking": {
+          "description": "The pause before the line starts typing, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "chat": {
+          "description": "Whether the line also goes to chat.",
+          "type": "boolean"
+        },
+        "speaker_name": {
+          "$ref": "#/$defs/text",
+          "description": "The name shown for the speaker."
+        },
+        "skin": {
+          "$ref": "#/$defs/identifier",
+          "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+        },
+        "checks": {
+          "$ref": "#/$defs/checks",
+          "description": "Checks that must hold for the line to be one of those picked from. They can't name a role. A trigger that never has a player (idle, nightfall, daybreak, rain_starts and rain_stops) can't have any on its lines."
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "place": {
+      "type": "object",
+      "description": "A location predicate, as Minecraft's advancements and predicates write one. Every key is optional; the place is where every key given holds.",
+      "properties": {
+        "position": {
+          "type": "object",
+          "description": "Where the feet are, by block coordinate: each of x, y and z a number or a range. A range on each of the three is a box, like {\"x\": {\"min\": 90, \"max\": 110}, \"y\": {\"min\": 60, \"max\": 80}, \"z\": {\"min\": -30, \"max\": -10}}.",
+          "properties": {
+            "x": {
+              "$ref": "#/$defs/bounds",
+              "description": "The x coordinate."
+            },
+            "y": {
+              "$ref": "#/$defs/bounds",
+              "description": "The y coordinate, the height."
+            },
+            "z": {
+              "$ref": "#/$defs/bounds",
+              "description": "The z coordinate."
+            }
+          },
+          "additionalProperties": false
+        },
+        "dimension": {
+          "$ref": "#/$defs/identifier",
+          "description": "The dimension, like minecraft:the_nether."
+        },
+        "biomes": {
+          "$ref": "#/$defs/ids",
+          "description": "The biome it is in: a biome's id, a tag's with a # in front, or a list of ids."
+        },
+        "structures": {
+          "$ref": "#/$defs/ids",
+          "description": "The structure it is inside: a structure's id, a tag's with a # in front, or a list of ids."
+        },
+        "light": {
+          "type": "object",
+          "description": "The light level there, from 0 to 15.",
+          "properties": {
+            "light": {
+              "$ref": "#/$defs/int_bounds",
+              "description": "The light level."
+            }
+          },
+          "additionalProperties": false
+        },
+        "block": {
+          "type": "object",
+          "description": "The block there, as Minecraft's block predicate writes it, like {\"blocks\": \"minecraft:stone_bricks\"}."
+        },
+        "fluid": {
+          "type": "object",
+          "description": "The fluid there, as Minecraft's fluid predicate writes it, like {\"fluids\": \"minecraft:water\"}."
+        },
+        "smokey": {
+          "type": "boolean",
+          "description": "Whether a lit campfire's smoke rises through it."
+        },
+        "can_see_sky": {
+          "type": "boolean",
+          "description": "Whether it is open to the sky."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bounds": {
+      "description": "A number, or a range {\"min\": ..., \"max\": ...} in which either end may be left out.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "description": "The least it may be."
+            },
+            "max": {
+              "type": "number",
+              "description": "The most it may be."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "int_bounds": {
+      "description": "A whole number, or a range {\"min\": ..., \"max\": ...} in which either end may be left out.",
+      "oneOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "description": "The least it may be."
+            },
+            "max": {
+              "type": "integer",
+              "description": "The most it may be."
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ids": {
+      "description": "A registry id, a tag's id with a # in front, or a list of ids.",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      ]
+    },
+    "check": {
+      "description": "A check: an object with one key naming its kind. Without shared or role, a memory check (met, finished, picked or mark) reads what the NPC the trigger fired on remembers of the player, or, with no NPC, the player's shared memory.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "predicate": {
+              "description": "A predicate that must hold for the player: the id of one a data pack holds, or one written inline as Minecraft's JSON writes one.",
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/identifier"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "$ref": "#/$defs/identifier",
+                      "description": "The predicate's type, like minecraft:weather_check."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "predicate"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "$ref": "#/$defs/identifier",
+              "description": "The id of a check a mod registered in Java (BarkConditions)."
+            }
+          },
+          "required": [
+            "condition"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "holding": {
+              "type": "string",
+              "description": "What the player holds in their main hand: an item's id, or a tag's with a # in front, like #minecraft:swords.",
+              "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+            }
+          },
+          "required": [
+            "holding"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "met": {
+              "type": "boolean",
+              "description": "true holds if the trigger's NPC has talked with the player, false if it hasn't. With no NPC, it hasn't."
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role in the conversation or scene the trigger plays, or player for the player's shared memory. A trigger that plays lines has no roles, so its checks can't name one."
+            }
+          },
+          "required": [
+            "met"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "finished": {
+              "$ref": "#/$defs/identifier",
+              "description": "A conversation the player reached the end of."
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's trigger and file can check. Default false: the memory of this trigger's NPC.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role in the conversation or scene the trigger plays, or player for the player's shared memory. A trigger that plays lines has no roles, so its checks can't name one."
+            }
+          },
+          "required": [
+            "finished"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "picked": {
+              "description": "A reply the player ever picked: in a conversation, at a moment, or in a scene, at a waiting step.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "conversation": {
+                      "$ref": "#/$defs/identifier",
+                      "description": "The conversation's id."
+                    },
+                    "moment": {
+                      "$ref": "#/$defs/name",
+                      "description": "The moment's name."
+                    },
+                    "reply": {
+                      "$ref": "#/$defs/name",
+                      "description": "The reply's id."
+                    }
+                  },
+                  "required": [
+                    "conversation",
+                    "moment",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "scene": {
+                      "$ref": "#/$defs/identifier",
+                      "description": "The scene's id."
+                    },
+                    "step": {
+                      "$ref": "#/$defs/name",
+                      "description": "The waiting step's name."
+                    },
+                    "reply": {
+                      "$ref": "#/$defs/name",
+                      "description": "The reply's id."
+                    }
+                  },
+                  "required": [
+                    "scene",
+                    "step",
+                    "reply"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's trigger and file can check. Default false: the memory of this trigger's NPC.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role in the conversation or scene the trigger plays, or player for the player's shared memory. A trigger that plays lines has no roles, so its checks can't name one."
+            }
+          },
+          "required": [
+            "picked"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mark": {
+              "$ref": "#/$defs/identifier",
+              "description": "A mark that is set, like mypack:helped_smith."
+            },
+            "shared": {
+              "description": "true reads the player's shared memory, kept on the player, which every NPC's trigger and file can check. Default false: the memory of this trigger's NPC.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "Read the memory of the NPC playing this role in the conversation or scene the trigger plays, or player for the player's shared memory. A trigger that plays lines has no roles, so its checks can't name one."
+            }
+          },
+          "required": [
+            "mark"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/check",
+              "description": "Holds when this check doesn't."
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "checks": {
+      "description": "Checks, which hold when every one does.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/check"
+      }
+    }
+  }
+}

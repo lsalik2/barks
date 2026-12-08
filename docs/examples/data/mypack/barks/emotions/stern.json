@@ -1,0 +1,12 @@
+{
+  "arrival": { "kind": "unroll", "ticks": 12, "overshoot": 0.1 },
+  "leaving": "shrink",
+  "text_motion": { "kind": "shake", "amount": 0.4, "every_ticks": 3 },
+  "letters": { "kind": "slam", "start_size": 1.6 },
+  "bubble_motion": "still",
+  "on_typing": { "kind": "jolt_each_word", "amount": 0.5 },
+  "emphasis": { "kind": "stretch", "width": 2, "until_it_goes": true },
+  "edge": { "kind": "spiky", "size": 5, "flicker": true },
+  "typing_speed_multiplier": 0.8,
+  "voice_pitch_multiplier": 0.8
+}

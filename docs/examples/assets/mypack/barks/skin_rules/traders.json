@@ -1,0 +1,4 @@
+{
+  "skin": "mypack:wood_sign",
+  "entities": [ "minecraft:wandering_trader", "minecraft:villager" ]
+}

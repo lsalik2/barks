@@ -1,0 +1,6 @@
+{
+  "arrival": { "kind": "unroll", "ticks": 12 },
+  "text_motion": "shake",
+  "edge": "spiky",
+  "voice_pitch_multiplier": 0.8
+}

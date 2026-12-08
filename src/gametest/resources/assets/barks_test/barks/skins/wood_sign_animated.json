@@ -1,0 +1,8 @@
+{
+  "texture": "barks_test:skins/wood_sign_animated",
+  "box": { "x": 0, "y": 0, "width": 16, "height": 16, "corner": 4 },
+  "tail": { "x": 17, "y": 0, "width": 7, "height": 4 },
+  "text": { "color": "#3B2410", "light": true },
+  "animation": { "frames": 4, "frame_time": 3 },
+  "player_choice": false
+}

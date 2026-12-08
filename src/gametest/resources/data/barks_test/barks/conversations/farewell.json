@@ -1,0 +1,15 @@
+{
+  "start": "bye",
+  "roles": {
+    "teller": { "type": "minecraft:villager", "tag": "conversation_ended" }
+  },
+  "moments": {
+    "bye": {
+      "lines": [ { "role": "teller", "text": "Safe travels." } ],
+      "end": true
+    }
+  },
+  "on_end": {
+    "finished": "tag @s add barks_test_farewell_done"
+  }
+}

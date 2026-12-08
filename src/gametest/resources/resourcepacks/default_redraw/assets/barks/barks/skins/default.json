@@ -1,0 +1,6 @@
+{
+  "texture": "barks:skins/default",
+  "box": { "x": 0, "y": 0, "width": 11, "height": 11, "corner": 4 },
+  "tail": { "x": 12, "y": 0, "width": 7, "height": 6, "overlap": 2 },
+  "text": { "color": "#111111", "light": true }
+}

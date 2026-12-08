@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/skin_rule.schema.json",
+  "title": "Barks skin rule",
+  "description": "A skin rule file, assets/<namespace>/barks/skin_rules/<path>.json, in a resource pack. Its id is <namespace>:<path>. It gives a skin, or one of the built-in styles, to the bubbles of some entity types, with no mod involved. A higher pack's file of the same id replaces it, so a pack switches a rule off with a file of that id whose entities are an empty list.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "skin": {
+      "$ref": "#/$defs/identifier",
+      "description": "The look the rule gives: a skin's id, like mypack:wood_sign, or a built-in style's, barks: and the style's name in lower case, like barks:parchment."
+    },
+    "entities": {
+      "type": "array",
+      "description": "The entity types whose bubbles get the look, by id, like minecraft:villager, and entity type tags with a # in front, like #minecraft:raiders. An empty list matches nothing, which switches the rule off.",
+      "items": {
+        "type": "string",
+        "description": "An entity type's id, or an entity type tag's with a # in front.",
+        "pattern": "^#?([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+      }
+    }
+  },
+  "required": [
+    "skin",
+    "entities"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:wood_sign. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    }
+  }
+}

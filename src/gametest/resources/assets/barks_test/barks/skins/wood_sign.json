@@ -1,0 +1,35 @@
+{
+  "texture": "barks_test:skins/wood_sign",
+  "box": { "x": 0, "y": 0, "width": 13, "height": 18, "corner": { "left": 4, "top": 9, "right": 4, "bottom": 4 } },
+  "outline": { "left": 0, "top": 5, "right": 0, "bottom": 0 },
+  "tail": { "x": 37, "y": 21, "width": 7, "height": 4, "overlap": 1 },
+  "tab": { "x": 24, "y": 21, "width": 12, "height": 9, "corner": 3, "inset": 6, "overlap": 4, "text": "#F3E2C0" },
+  "text": { "color": "#3B2410", "shadow": false, "light": true, "centered": true },
+  "padding": 5,
+  "shapes": {
+    "thought": {
+      "box": { "x": 14, "y": 0, "width": 15, "height": 20, "corner": { "left": 5, "top": 10, "right": 5, "bottom": 5 } },
+      "tail": { "x": 45, "y": 21, "width": 7, "height": 9, "overlap": 0 }
+    },
+    "shout": {
+      "box": { "x": 30, "y": 0, "width": 15, "height": 20, "corner": { "left": 5, "top": 10, "right": 5, "bottom": 5 } }
+    },
+    "whisper": {
+      "box": { "x": 0, "y": 21, "width": 11, "height": 16, "corner": { "left": 3, "top": 8, "right": 3, "bottom": 3 } }
+    }
+  },
+  "edges": {
+    "spiky": {
+      "box": { "x": 46, "y": 0, "width": 14, "height": 19, "corner": { "left": 5, "top": 10, "right": 5, "bottom": 5 } }
+    },
+    "droopy": {
+      "box": { "x": 61, "y": 0, "width": 13, "height": 20, "corner": { "left": 4, "top": 9, "right": 4, "bottom": 6 } }
+    }
+  },
+  "reply": {
+    "box": { "x": 12, "y": 21, "width": 11, "height": 16, "corner": { "left": 3, "top": 8, "right": 3, "bottom": 3 } },
+    "band": 1
+  },
+  "player_choice": true,
+  "name": "skin.barks_test.wood_sign"
+}

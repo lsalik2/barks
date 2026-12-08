@@ -1,0 +1,10 @@
+{
+  "roles": {
+    "host": { "type": "minecraft:villager", "tag": "silent_host" },
+    "herald": { "type": "minecraft:villager", "tag": "silent_herald" }
+  },
+  "steps": [
+    { "role": "herald", "text": "My host will see you shortly." },
+    { "wait": "hush", "timeout": 400 }
+  ]
+}

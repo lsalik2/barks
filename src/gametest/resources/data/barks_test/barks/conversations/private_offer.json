@@ -1,0 +1,17 @@
+{
+  "start": "offer",
+  "audience": "player",
+  "talking_distance": 16,
+  "roles": {
+    "merchant": { "type": "minecraft:villager", "tag": "private_merchant" }
+  },
+  "moments": {
+    "offer": {
+      "lines": [ { "role": "merchant", "text": "A word, just between us." } ],
+      "replies": [
+        { "id": "go_on", "text": "Go on.", "end": true },
+        { "id": "later", "text": "Later.", "end": true }
+      ]
+    }
+  }
+}

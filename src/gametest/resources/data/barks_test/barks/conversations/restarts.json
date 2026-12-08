@@ -1,0 +1,19 @@
+{
+  "start": "hello",
+  "talking_distance": 3,
+  "roles": {
+    "caller": { "type": "minecraft:villager", "tag": "restarts_caller" }
+  },
+  "moments": {
+    "hello": {
+      "lines": [ { "role": "caller", "text": "Come closer." } ],
+      "end": true
+    }
+  },
+  "on_end": {
+    "player_left": [
+      "scoreboard players add @s barks_test_restarts 1",
+      "execute if score @s barks_test_restarts matches ..4 run bark talk barks_test:restarts @s"
+    ]
+  }
+}

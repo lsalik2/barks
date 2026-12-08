@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "net.slk.barks.mixin.client",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EntityRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

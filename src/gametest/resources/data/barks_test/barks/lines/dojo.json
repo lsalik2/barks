@@ -1,0 +1,7 @@
+{
+  "barks_test.dojo.greet": {
+    "emotion": "barks_test:stern",
+    "voice": "barks_test:low",
+    "shape": "shout"
+  }
+}

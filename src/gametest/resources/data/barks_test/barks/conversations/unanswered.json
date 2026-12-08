@@ -1,0 +1,27 @@
+{
+  "start": [ { "moment": "patient", "checks": [ { "mark": "barks_test:patient", "shared": true } ] }, "ask" ],
+  "roles": {
+    "asker": { "type": "minecraft:villager", "tag": "unanswered" }
+  },
+  "moments": {
+    "ask": {
+      "lines": [ { "role": "asker", "text": "Well? Which will it be?" } ],
+      "replies": [
+        { "id": "this", "text": "This one.", "end": true },
+        { "id": "that", "text": "That one.", "end": true }
+      ]
+    },
+    "patient": {
+      "lines": [ { "role": "asker", "text": "Take your time." } ],
+      "time_limit": { "ticks": 2400, "go_to": "gave_up" },
+      "replies": [
+        { "id": "this", "text": "This one.", "end": true },
+        { "id": "that", "text": "That one.", "end": true }
+      ]
+    },
+    "gave_up": {
+      "lines": [ { "role": "asker", "text": "Never mind, then." } ],
+      "end": true
+    }
+  }
+}

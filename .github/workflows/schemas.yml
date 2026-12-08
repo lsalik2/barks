@@ -1,0 +1,75 @@
+# Publishes the data files' JSON schemas on GitHub Pages, at https://lsalik2.github.io/barks/schemas/v<major>/, so a file's
+# "$schema" and an editor's settings can name them by address. Each schema's "$id" is its address there (SchemasTest
+# checks it).
+#
+# It runs when a release tag from v1 up (v1.2.3) is pushed, and by hand. For every major version from 1 up it publishes
+# the schemas of that major's newest release tag, so v1 always holds the newest 1.x schemas: within a major a schema only
+# gains keys, so a file checked against v1 stays valid. Tags before 1.0.0, and tags with a suffix such as -beta.1, are
+# left out.
+#
+# It needs Pages set to deploy from GitHub Actions (the repository's Settings, Pages, Source: GitHub Actions), which a
+# public repository can use.
+name: Schemas
+
+on:
+  push:
+    tags: ["v[1-9]*"]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}schemas/v1/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Lay out each major version's newest schemas
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          majors=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            | sed -E 's/^v([0-9]+)\..*/\1/' | sort -nu | awk '$1 >= 1')
+          if [ -z "$majors" ]; then
+            echo "No release tag from v1.0.0 up: nothing to publish" >&2
+            exit 1
+          fi
+          {
+            echo '<!doctype html><meta charset="utf-8"><title>Barks schemas</title>'
+            echo '<h1>Barks data file schemas</h1>'
+            echo '<p>JSON schemas for <a href="https://github.com/lsalik2/barks">Barks</a> data files. See the modder guide, "Checking files in VS Code".</p>'
+          } > site/index.html
+          for major in $majors; do
+            tag=$(git tag --list "v${major}.*" | grep -E "^v${major}\.[0-9]+\.[0-9]+$" | sort -V | tail -n 1)
+            echo "v${major}: the schemas of ${tag}"
+            mkdir -p "site/schemas/v${major}"
+            for file in $(git ls-tree --name-only "${tag}" docs/schemas/ | grep '\.schema\.json$'); do
+              git show "${tag}:${file}" > "site/schemas/v${major}/$(basename "${file}")"
+            done
+            echo "<h2>v${major}, from ${tag}</h2><ul>" >> site/index.html
+            for file in site/schemas/v${major}/*.schema.json; do
+              name=$(basename "${file}")
+              echo "<li><a href=\"schemas/v${major}/${name}\">${name}</a></li>" >> site/index.html
+            done
+            echo "</ul>" >> site/index.html
+          done
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

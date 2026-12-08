@@ -1,0 +1,33 @@
+{
+	"schemaVersion": 1,
+	"id": "barks",
+	"version": "${version}",
+	"name": "Barks",
+	"description": "Speech bubbles above any entity's head, for mods to make their NPCs talk.",
+	"authors": ["SLK"],
+	"license": "MIT",
+	"contact": {
+		"homepage": "https://modrinth.com/mod/barks",
+		"sources": "https://github.com/lsalik2/barks",
+		"issues": "https://github.com/lsalik2/barks/issues"
+	},
+	"icon": "assets/barks/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["net.slk.barks.fabric.BarksFabric"],
+		"client": ["net.slk.barks.fabric.BarksFabricClient"],
+		"modmenu": ["net.slk.barks.fabric.BarksModMenu"]
+	},
+	"mixins": [
+		{"config": "barks.client.mixins.json", "environment": "client"}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": ">=0.162.0"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

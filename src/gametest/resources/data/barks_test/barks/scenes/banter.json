@@ -1,0 +1,18 @@
+{
+  "roles": {
+    "guard": { "tag": "banter_guard" },
+    "farmer": { "type": "minecraft:villager", "tag": "banter_farmer" }
+  },
+  "steps": [
+    { "role": "guard", "text": "Quiet night." },
+    { "role": "farmer", "text": "Too quiet." },
+    {
+      "wait": "answer",
+      "timeout": 100,
+      "replies": [
+        { "id": "carry_on", "text": "Carry on.", "run": "tag @s add barks_test_carried_on", "lines": [ { "role": "farmer", "text": "Will do." } ] }
+      ]
+    },
+    { "role": "guard", "text": "As you were." }
+  ]
+}

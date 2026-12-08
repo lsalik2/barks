@@ -1,0 +1,10 @@
+{
+  "on": "idle",
+  "who": { "type": "minecraft:villager", "tag": "chatty" },
+  "every": "5s",
+  "lines": [
+    { "text": "Fine weather for the crops." },
+    { "text": "Have you seen my hoe anywhere?" },
+    { "text": "The bell needs polishing again." }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "roles": {
+    "asker": { "type": "minecraft:villager", "tag": "two_questions" }
+  },
+  "steps": [
+    { "role": "asker", "text": "First question." },
+    { "wait": "first", "timeout": 100, "replies": [ { "id": "pass", "text": "Pass." } ] },
+    { "role": "asker", "text": "Second question." },
+    { "wait": "second", "replies": [ { "id": "pass", "text": "Pass." } ] },
+    { "role": "asker", "text": "That's all." }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lsalik2.github.io/barks/schemas/v1/scene.schema.json",
+  "title": "Barks scene",
+  "description": "A scene file, data/<namespace>/barks/scenes/<path>.json. Its id is <namespace>:<path>. Lines said by roles, one after another.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The schema an editor checks this file against, as a URL or a path from this file. Barks ignores it."
+    },
+    "roles": {
+      "$ref": "#/$defs/roles"
+    },
+    "steps": {
+      "type": "array",
+      "description": "The steps, in order. Required, with at least one line. A step with the key wait is a waiting step; any other is a line.",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "contains": {
+        "not": {
+          "required": [
+            "wait"
+          ]
+        }
+      }
+    },
+    "search_distance": {
+      "description": "How far from the player roles are found, in blocks. Positive, and at most 128. Default 16.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 128,
+      "default": 16
+    },
+    "range": {
+      "description": "How far away its lines can be seen, in blocks, from each line's speaker. Positive.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "audience": {
+      "description": "Who sees it: everyone in range (the default), or only the player it is for, each start a private copy for its player, so one NPC can be in several players' copies at once.",
+      "enum": [
+        "everyone",
+        "player"
+      ],
+      "default": "everyone"
+    },
+    "interruption": {
+      "$ref": "#/$defs/interruption"
+    },
+    "interrupt_when_hurt": {
+      "description": "Whether a speaker getting hurt interrupts it. Default false.",
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "steps"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "name": {
+      "type": "string",
+      "description": "A name; it can't be blank.",
+      "pattern": "\\S"
+    },
+    "identifier": {
+      "type": "string",
+      "description": "A Minecraft id, like mypack:stern. Without a namespace it is minecraft.",
+      "pattern": "^([a-z0-9_.-]+:)?[a-z0-9_./-]+$"
+    },
+    "text": {
+      "description": "A text. A JSON string is literal text, in which Barks's tags like <wave>…</wave> work. Anything else is a text component as Minecraft's JSON writes it, like {\"translate\": \"a.b\", \"fallback\": \"...\"}.",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object"
+        },
+        {
+          "type": "array",
+          "minItems": 1
+        }
+      ]
+    },
+    "action": {
+      "description": "A command, with or without its leading /, or a list of commands run in order. A command can't be blank, or a / alone. The server runs them as the player. A data pack function is the command \"function <id>\".",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "[^\\s/]|/\\s*/"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "[^\\s/]|/\\s*/"
+          }
+        }
+      ]
+    },
+    "reaction": {
+      "description": "How a line reacts to the line before it, which must be from another role: cut_in, shout_over, flinch, aside or at_same_time; or an object with a delay in ticks, for the kinds that take one (cut_in, shout_over and aside).",
+      "oneOf": [
+        {
+          "enum": [
+            "cut_in",
+            "shout_over",
+            "flinch",
+            "aside",
+            "at_same_time"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "cut_in",
+                "shout_over",
+                "flinch",
+                "aside",
+                "at_same_time"
+              ]
+            },
+            "delay": {
+              "description": "Ticks. Only cut_in, shout_over and aside take one.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "required": [
+              "delay"
+            ]
+          },
+          "then": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "cut_in",
+                  "shout_over",
+                  "aside"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "role": {
+      "description": "What plays a role, found as the scene or conversation starts: an entity with a tag and/or a type, a block, a point, or a spot on the player's screen. Blocks and points are in the level the player, or the place it starts at, is in.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "An entity with this tag, of this type; at least one of the two.",
+          "properties": {
+            "tag": {
+              "$ref": "#/$defs/name",
+              "description": "A tag the entity has."
+            },
+            "type": {
+              "$ref": "#/$defs/identifier",
+              "description": "The entity's type, like minecraft:villager. An id that is not an entity type makes the file a problem."
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "tag"
+              ]
+            },
+            {
+              "required": [
+                "type"
+              ]
+            }
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "block": {
+              "description": "The block's position [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "block"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "point": {
+              "description": "A point [x, y, z].",
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "point"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "description": "A spot on the player's screen [x, y], each from 0 (left, top) to 1 (right, bottom). Replies can't hang under it.",
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": [
+            "screen"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "line": {
+      "type": "object",
+      "description": "A line said by a role.",
+      "properties": {
+        "role": {
+          "description": "The role that says it: one of the file's roles, or player.",
+          "$ref": "#/$defs/name"
+        },
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "What it says."
+        },
+        "emotion": {
+          "$ref": "#/$defs/identifier",
+          "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+        },
+        "voice": {
+          "$ref": "#/$defs/identifier",
+          "description": "The voice's id: one a file defines, or one a mod registered in Java."
+        },
+        "shape": {
+          "description": "The bubble's shape.",
+          "enum": [
+            "speech",
+            "thought",
+            "shout",
+            "whisper"
+          ]
+        },
+        "tint": {
+          "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        "typing_speed": {
+          "description": "How fast the line types, in characters per second.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duration": {
+          "description": "How long the line stays up once typed, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "thinking": {
+          "description": "The pause before the line starts typing, in ticks (20 to a second).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "chat": {
+          "description": "Whether the line also goes to chat.",
+          "type": "boolean"
+        },
+        "speaker_name": {
+          "$ref": "#/$defs/text",
+          "description": "The name shown for the speaker."
+        },
+        "skin": {
+          "$ref": "#/$defs/identifier",
+          "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+        },
+        "pause_before": {
+          "description": "A pause before the line, in ticks (20 to a second). Default 0.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "reaction": {
+          "$ref": "#/$defs/reaction"
+        }
+      },
+      "required": [
+        "role",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "one_of": {
+      "type": "object",
+      "description": "One of several lines, picked at random as its turn comes, each as likely as the others. No other key stands beside one_of.",
+      "properties": {
+        "one_of": {
+          "description": "The lines, one or more. Each is a plain line, with its own role, text, options, pause and reaction: a one_of can't hold another.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      },
+      "required": [
+        "one_of"
+      ],
+      "additionalProperties": false
+    },
+    "turn": {
+      "description": "A line, or a one_of: one of several lines, picked at random as its turn comes.",
+      "if": {
+        "required": [
+          "one_of"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/one_of"
+      },
+      "else": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "reply": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/text",
+          "description": "What the player sees. Required."
+        },
+        "id": {
+          "$ref": "#/$defs/name",
+          "description": "The reply's id, which a pick names and Barks remembers picks by, so a pack may reorder its replies. Required. Ids in one set of replies must differ."
+        },
+        "by_anyone": {
+          "description": "Whether any player may pick it, not only the one it is for. Default false. A file whose audience is player can't have it: its player picks every reply.",
+          "type": "boolean",
+          "default": false
+        },
+        "lines": {
+          "description": "The lines said after it is picked.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/turn"
+          }
+        },
+        "run": {
+          "$ref": "#/$defs/action",
+          "description": "Commands run as it is picked."
+        },
+        "set_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks set as it is picked, before its run, in the memory of the player who picked it."
+        },
+        "clear_marks": {
+          "$ref": "#/$defs/marks",
+          "description": "Marks cleared as it is picked, before those set."
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "A reply the player can pick. A scene's reply has no way on of its own: the scene carries on after it."
+    },
+    "interruption": {
+      "type": "object",
+      "description": "What an interruption does.",
+      "properties": {
+        "line": {
+          "description": "What the line being said does: keep_going, pause (the default), {\"pause\": ticks} or cut_off.",
+          "oneOf": [
+            {
+              "enum": [
+                "keep_going",
+                "pause",
+                "cut_off"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "pause": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "pause"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "say": {
+          "type": "object",
+          "description": "A line said then.",
+          "properties": {
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "The role that says it. Optional: without one Barks picks the speaker."
+            },
+            "text": {
+              "$ref": "#/$defs/text",
+              "description": "What it says."
+            },
+            "emotion": {
+              "$ref": "#/$defs/identifier",
+              "description": "The emotion's id: one a file defines, or one a mod registered in Java."
+            },
+            "voice": {
+              "$ref": "#/$defs/identifier",
+              "description": "The voice's id: one a file defines, or one a mod registered in Java."
+            },
+            "shape": {
+              "description": "The bubble's shape.",
+              "enum": [
+                "speech",
+                "thought",
+                "shout",
+                "whisper"
+              ]
+            },
+            "tint": {
+              "description": "The bubble's tint, as \"#RRGGBB\" or a number (only its low 24 bits count).",
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "typing_speed": {
+              "description": "How fast the line types, in characters per second.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "duration": {
+              "description": "How long the line stays up once typed, in ticks (20 to a second).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "thinking": {
+              "description": "The pause before the line starts typing, in ticks (20 to a second).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "chat": {
+              "description": "Whether the line also goes to chat.",
+              "type": "boolean"
+            },
+            "speaker_name": {
+              "$ref": "#/$defs/text",
+              "description": "The name shown for the speaker."
+            },
+            "skin": {
+              "$ref": "#/$defs/identifier",
+              "description": "The skin the line asks for, by id: a resource pack's skin, or a built-in style as barks:<style>, like barks:marble, which shows a pack's redraw of it if the player has one. Each player's client decides: a pack's rule for the speaker wins over it, and a player without the skin, or with Show NPC Skins off, sees their own pick."
+            }
+          },
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "then": {
+          "description": "What happens after: carry_on (the default) or end.",
+          "enum": [
+            "end",
+            "carry_on"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "roles": {
+      "type": "object",
+      "description": "The roles, by name, filled in the order written. The name player always means the player, so a file can't define it.",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "properties": {
+        "player": false
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "step": {
+      "description": "A line, a one_of, or a waiting step.",
+      "if": {
+        "required": [
+          "wait"
+        ]
+      },
+      "then": {
+        "$ref": "#/$defs/wait"
+      },
+      "else": {
+        "$ref": "#/$defs/turn"
+      }
+    },
+    "wait": {
+      "type": "object",
+      "description": "A waiting step: the scene stops until a continue names it, its replies are picked or its timeout passes. Without replies it needs a timeout.",
+      "properties": {
+        "wait": {
+          "$ref": "#/$defs/name",
+          "description": "The step's name, which a continue names. Unique in the scene."
+        },
+        "timeout": {
+          "description": "How long it waits before the scene carries on, in ticks (20 to a second), at least 1.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "replies": {
+          "description": "Replies it offers.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/reply"
+          }
+        },
+        "replies_under": {
+          "$ref": "#/$defs/name",
+          "description": "The role the replies hang under, if not the last line's."
+        }
+      },
+      "required": [
+        "wait"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "replies"
+          ]
+        },
+        {
+          "required": [
+            "timeout"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "mark": {
+      "description": "A mark: its id, which is in this NPC's memory (the NPC a trigger fired on, or with none the scene's one NPC, or with no such NPC the player's shared memory), or an object saying whose memory.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "mark": {
+              "$ref": "#/$defs/identifier",
+              "description": "The mark's id."
+            },
+            "shared": {
+              "description": "true for the player's shared memory. Default false.",
+              "type": "boolean",
+              "default": false
+            },
+            "role": {
+              "$ref": "#/$defs/name",
+              "description": "The memory of the NPC playing this role: one of the file's roles, or player."
+            }
+          },
+          "required": [
+            "mark"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "marks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/mark"
+      }
+    }
+  }
+}

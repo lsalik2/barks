@@ -1,0 +1,5 @@
+{
+  "on": "hurt",
+  "who": { "type": "minecraft:villager", "tag": "guard" },
+  "lines": [ { "text": "Hey! Watch it!", "duration": 60 } ]
+}

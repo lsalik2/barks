@@ -1,0 +1,16 @@
+{
+  "mypack.dojo.greet": {
+    "emotion": "mypack:stern",
+    "voice": "mypack:low",
+    "shape": "speech",
+    "tint": "#B03A2E",
+    "typing_speed": 18,
+    "duration": 80,
+    "thinking": 10,
+    "chat": true,
+    "speaker_name": { "translate": "mypack.dojo.sensei", "fallback": "Sensei" }
+  },
+  "mypack.dojo.whisper": {
+    "shape": "whisper"
+  }
+}

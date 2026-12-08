@@ -1,0 +1,55 @@
+{
+	"schemaVersion": 1,
+	"id": "barks-test",
+	"version": "1.0.0",
+	"name": "Barks Game Tests",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"net.slk.barks.test.BarksTestContent"
+		],
+		"client": [
+			"net.slk.barks.test.BarksTestClient"
+		],
+		"fabric-gametest": [
+			"net.slk.barks.test.BarksServerTests",
+			"net.slk.barks.test.BarksValuesTests",
+			"net.slk.barks.test.BarksSpeakersTests",
+			"net.slk.barks.test.BarksScenesTests",
+			"net.slk.barks.test.BarksRepliesTests",
+			"net.slk.barks.test.BarksConversationsTests",
+			"net.slk.barks.test.BarksDataTests",
+			"net.slk.barks.test.BarksMemoryTests",
+			"net.slk.barks.test.BarksTriggersTests",
+			"net.slk.barks.test.BarksPickEventTests",
+			"net.slk.barks.test.BarksConversationEndedTests",
+			"net.slk.barks.test.BarksLiveSourceTests"
+		],
+		"fabric-client-gametest": [
+			"net.slk.barks.test.BarksSmokeCheck",
+			"net.slk.barks.test.BarksClientCheck",
+			"net.slk.barks.test.BarksLookCheck",
+			"net.slk.barks.test.BarksStylesCheck",
+			"net.slk.barks.test.BarksOptionsCheck",
+			"net.slk.barks.test.BarksValuesCheck",
+			"net.slk.barks.test.BarksSpeakersCheck",
+			"net.slk.barks.test.BarksScenesCheck",
+			"net.slk.barks.test.BarksRepliesCheck",
+			"net.slk.barks.test.BarksDataCheck",
+			"net.slk.barks.test.BarksTriggersCheck",
+			"net.slk.barks.test.BarksMotionCheck",
+			"net.slk.barks.test.BarksColoursCheck",
+			"net.slk.barks.test.BarksSkinsCheck",
+			"net.slk.barks.test.BarksEffectsCheck",
+			"net.slk.barks.test.BarksDedicatedServerCheck",
+			"net.slk.barks.test.BarksModMenuCheck"
+		]
+	},
+	"depends": {
+		"barks": "*",
+		"fabric-gametest-api-v1": "*"
+	},
+	"suggests": {
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

@@ -1,0 +1,39 @@
+{
+  "start": [ { "moment": "again", "checks": [ { "met": true } ] }, "greet" ],
+  "roles": {
+    "smith": { "type": "minecraft:villager", "tag": "smith" }
+  },
+  "moments": {
+    "greet": {
+      "lines": [ { "role": "smith", "text": "Hello, stranger." } ],
+      "next": "offer"
+    },
+    "again": {
+      "lines": [ { "role": "smith", "text": "Back again?" } ],
+      "next": "offer"
+    },
+    "offer": {
+      "replies_under": "smith",
+      "time_limit": { "ticks": 1200, "go_to": "goodbye" },
+      "replies": [
+        { "id": "wares", "text": "Show me your wares", "hand_off": true, "end": true },
+        {
+          "id": "help",
+          "text": "Need a hand at the forge?",
+          "set_marks": [ { "mark": "barks_test:helped_smith", "shared": true } ],
+          "run": "barks_test_saw_mark barks_test:helped_smith",
+          "go_to": "thanks"
+        },
+        { "id": "bye", "text": "Just passing through.", "end": true }
+      ]
+    },
+    "thanks": {
+      "lines": [ { "role": "smith", "text": "Much obliged. I won't forget it." } ],
+      "end": true
+    },
+    "goodbye": {
+      "lines": [ { "role": "smith", "text": "Another time, then." } ],
+      "end": true
+    }
+  }
+}

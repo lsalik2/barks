@@ -1,0 +1,5 @@
+{
+  "arrival": { "kind": "barks_test:static", "ticks": 12, "fallback": { "kind": "pop", "ticks": 6 } },
+  "bubble_motion": { "kind": "barks_test:flicker", "speed": 3, "fallback": { "kind": "bob", "amount": 2 } },
+  "edge": { "kind": "barks_test:crackle", "fallback": "spiky" }
+}

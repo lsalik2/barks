@@ -1,0 +1,36 @@
+{
+  "start": "greet",
+  "roles": {
+    "sensei": { "tag": "dojo_sensei" },
+    "student": { "type": "minecraft:villager", "tag": "dojo_student" }
+  },
+  "moments": {
+    "greet": {
+      "run": "scoreboard players add @s barks_test_greets 1",
+      "lines": [ { "role": "sensei", "text": "You've returned. Ready for your test?" } ],
+      "replies": [
+        { "id": "ready", "text": "I'm ready.", "go_to": "test", "run": "tag @s add barks_test_ready" },
+        { "id": "explain", "text": "What's the test?", "go_to": "explain" },
+        { "id": "not_yet", "text": "Not yet.", "go_to": "goodbye" },
+        { "id": "again", "text": "I'm ready again.", "go_to": "test", "predicate": "barks_test:has_ready_tag" }
+      ]
+    },
+    "test": {
+      "lines": [ { "role": "sensei", "text": "Then begin. Show me what you've learned." } ]
+    },
+    "explain": {
+      "lines": [
+        { "role": "sensei", "text": "Three strikes. No blocking." },
+        { "role": "student", "text": "Heh", "reaction": "aside", "shape": "whisper" }
+      ],
+      "next": "greet"
+    },
+    "goodbye": {
+      "lines": [ { "role": "sensei", "text": { "translate": "barks_test.dojo.goodbye", "fallback": "Come back when you're ready." } } ]
+    }
+  },
+  "on_end": {
+    "finished": "tag @s add barks_test_done",
+    "player_left": "tag @s add barks_test_left"
+  }
+}

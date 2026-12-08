@@ -1,0 +1,31 @@
+{
+  "roles": {
+    "guard": { "tag": "banter_guard" },
+    "farmer": { "type": "minecraft:villager", "tag": "banter_farmer" },
+    "bell": { "block": [100, 64, -20] },
+    "voice": { "screen": [0.5, 0.15] }
+  },
+  "search_distance": 24,
+  "range": 32,
+  "audience": "everyone",
+  "interruption": { "line": { "pause": 60 }, "say": { "role": "guard", "text": "Hm?" }, "then": "carry_on" },
+  "interrupt_when_hurt": true,
+  "steps": [
+    { "role": "guard", "text": "Quiet night.", "emotion": "mypack:stern" },
+    { "role": "farmer", "text": "Too quiet.", "pause_before": 10, "reaction": { "kind": "cut_in", "delay": 6 } },
+    { "role": "bell", "text": "<wave>Dong.</wave>", "shape": "shout" },
+    {
+      "wait": "answer",
+      "timeout": 100,
+      "replies": [
+        {
+          "id": "carry_on",
+          "text": "Carry on.",
+          "run": "tag @s add carried_on",
+          "lines": [ { "role": "farmer", "text": "Will do." } ]
+        }
+      ]
+    },
+    { "role": "voice", "text": "As you were." }
+  ]
+}
