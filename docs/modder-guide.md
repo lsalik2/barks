@@ -1,6 +1,6 @@
 # Barks modder guide
 
-How to make NPCs talk with Barks: from data packs, with no code, or from a mod's Java, and how to draw skins in a resource pack. Start with the first chapter: it shows the first line and the first conversation, and which chapters to read next for what you're making.
+How to make NPCs talk with Barks: from data packs, with no code or from a mod's Java, how to draw skins in a resource pack, or specific information about Barks' features.
 
 0. [Start here](modder-guide-00-start-here.md): adding Barks to a mod, a first line, a first conversation, and where to go next.
 1. [Lines and speakers](modder-guide-01-lines-and-speakers.md): saying a line, its options, the four kinds of speaker, and what happens to a line.
