@@ -126,7 +126,7 @@ final class Predicates {
         LootParams params = new LootParams.Builder(player.level())
                 .withParameter(LootContextParams.ORIGIN, player.position())
                 .withOptionalParameter(LootContextParams.THIS_ENTITY, player)
-                .create(LootContextParamSets.COMMAND);
+                .create(LootContextParamSets.COMMAND_PREDICATE);
         LootContext context = new LootContext.Builder(params).create(Optional.empty());
         context.pushVisitedElement(LootContext.createVisitedEntry(predicate));
         return predicate.test(context);

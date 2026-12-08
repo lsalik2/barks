@@ -2,8 +2,6 @@ package net.slk.barks.core.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -23,17 +21,21 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.arguments.CompoundTagArgument;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NumericTag;
@@ -172,50 +174,50 @@ public final class BarkCommand {
      * Registers {@code /bark} on a dispatcher.
      *
      * @param dispatcher the dispatcher
-     * @param context the build context for the text argument
      */
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralArgumentBuilder<CommandSourceStack> info = Commands.literal("info")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
         INFO.forEach((kind, source) -> info.then(Commands.literal(kind)
                 .then(Commands.argument("id", IdentifierArgument.id())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(known(source), builder))
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggestResource(known(source), builder)))
                         .executes(ctx -> info(ctx, kind, IdentifierArgument.getId(ctx, "id"))))));
         info.then(Commands.literal(DataFile.LINE)
-                .then(Commands.argument("key", StringArgumentType.string())
-                        .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Definitions.current().lines().keySet(), builder))
-                        .executes(ctx -> infoLine(ctx, StringArgumentType.getString(ctx, "key")))));
+                .then(Commands.argument("key", StringArgument.string())
+                        .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggest(Definitions.current().lines().keySet(), builder)))
+                        .executes(ctx -> infoLine(ctx, StringArgument.getString(ctx, "key")))));
         dispatcher.register(Commands.literal("bark")
                 .then(info)
+                // Open to every source, as a node may only ask for a permission: one that isn't a player is refused when it
+                // runs it (getPlayerOrException).
                 .then(Commands.literal("reply")
-                        .requires(source -> source.getPlayer() != null)
-                        .then(Commands.argument("set", IntegerArgumentType.integer())
-                                .then(Commands.argument("index", IntegerArgumentType.integer())
+                        .then(Commands.argument("set", IntegerArgument.integer())
+                                .then(Commands.argument("index", IntegerArgument.integer())
                                         .executes(BarkCommand::reply))))
                 .then(Commands.literal("say")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("targets", EntityArgument.entities())
-                                .then(Commands.argument("text", ComponentArgument.textComponent(context))
+                                .then(Commands.argument("text", ComponentArgument.textComponent())
                                         .executes(ctx -> say(ctx, new CompoundTag()))
                                         .then(Commands.argument("options", CompoundTagArgument.compoundTag())
                                                 .executes(ctx -> say(ctx, CompoundTagArgument.getCompoundTag(ctx, "options")))))))
                 .then(Commands.literal("stop")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("targets", EntityArgument.entities())
                                 .executes(BarkCommand::stop)))
                 .then(Commands.literal("talk")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("conversation", IdentifierArgument.id())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(
-                                        Definitions.current().conversations().keySet(), builder))
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggestResource(
+                                        Definitions.current().conversations().keySet(), builder)))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> talk(ctx, new CompoundTag()))
                                         .then(Commands.argument("roles", CompoundTagArgument.compoundTag())
                                                 .executes(ctx -> talk(ctx, CompoundTagArgument.getCompoundTag(ctx, "roles")))))))
                 .then(Commands.literal("play")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("scene", IdentifierArgument.id())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(Definitions.current().scenes().keySet(), builder))
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggestResource(Definitions.current().scenes().keySet(), builder)))
                                 .then(Commands.literal("at")
                                         .then(Commands.argument("pos", Vec3Argument.vec3())
                                                 .executes(ctx -> playAt(ctx, new CompoundTag()))
@@ -227,39 +229,39 @@ public final class BarkCommand {
                                                 .then(Commands.argument("roles", CompoundTagArgument.compoundTag())
                                                         .executes(ctx -> playNear(ctx, CompoundTagArgument.getCompoundTag(ctx, "roles"))))))))
                 .then(Commands.literal("sayblock")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
-                                .then(Commands.argument("text", ComponentArgument.textComponent(context))
+                                .then(Commands.argument("text", ComponentArgument.textComponent())
                                         .executes(ctx -> sayAt(ctx, loadedBlockSpeaker(ctx), new CompoundTag()))
                                         .then(Commands.argument("options", CompoundTagArgument.compoundTag())
                                                 .executes(ctx -> sayAt(ctx, loadedBlockSpeaker(ctx),
                                                         CompoundTagArgument.getCompoundTag(ctx, "options")))))))
                 .then(Commands.literal("saypoint")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("pos", Vec3Argument.vec3())
-                                .then(Commands.argument("text", ComponentArgument.textComponent(context))
+                                .then(Commands.argument("text", ComponentArgument.textComponent())
                                         .executes(ctx -> sayAt(ctx, pointSpeaker(ctx), new CompoundTag()))
                                         .then(Commands.argument("options", CompoundTagArgument.compoundTag())
                                                 .executes(ctx -> sayAt(ctx, pointSpeaker(ctx),
                                                         CompoundTagArgument.getCompoundTag(ctx, "options")))))))
                 .then(Commands.literal("stopblock")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(ctx -> stopAt(ctx, blockSpeaker(ctx)))))
                 .then(Commands.literal("stoppoint")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("pos", Vec3Argument.vec3())
                                 .executes(ctx -> stopAt(ctx, pointSpeaker(ctx)))))
                 .then(Commands.literal("fire")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("event", IdentifierArgument.id())
-                                .suggests((ctx, builder) -> SharedSuggestionProvider.suggestResource(events(), builder))
+                                .suggests(SuggestionProviders.serverOnly((server, ctx, builder) -> SuggestionContext.suggestResource(events(), builder)))
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(ctx -> fire(ctx, null))
                                         .then(Commands.argument("npc", EntityArgument.entity())
                                                 .executes(ctx -> fire(ctx, EntityArgument.getEntity(ctx, "npc")))))))
                 .then(Commands.literal("memory")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("player", EntityArgument.player())
                                 .executes(ctx -> showMemory(ctx, null))
                                 .then(Commands.literal("clear")
@@ -271,11 +273,11 @@ public final class BarkCommand {
                                 .then(Commands.argument("npc", EntityArgument.entity())
                                         .executes(ctx -> showMemory(ctx, EntityArgument.getEntity(ctx, "npc"))))))
                 .then(Commands.literal("mark")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(markCommand("set", true))
                         .then(markCommand("clear", false)))
                 .then(Commands.literal("triggers")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(Commands.argument("npc", EntityArgument.entity())
                                 .executes(ctx -> triggers(ctx, ctx.getSource().getPlayerOrException()))
                                 .then(Commands.argument("player", EntityArgument.player())
@@ -517,7 +519,7 @@ public final class BarkCommand {
                 throw ROLE_NOT_A_SELECTOR.create(role);
             }
             StringReader reader = new StringReader(text.value());
-            EntitySelector selector = EntityArgument.entities().parse(reader, ctx.getSource());
+            EntitySelector selector = EntityArgument.entities().parse(reader, ParseContext.of(ctx.getSource()));
             if (reader.canRead()) {
                 throw ROLE_NOT_A_SELECTOR.create(role);
             }
@@ -543,8 +545,8 @@ public final class BarkCommand {
     /** {@code /bark reply <set> <index>}, which a click on a chat reply runs: it asks the engine for the pick. */
     private static int reply(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        PickResult result = BarkServices.get().pickReply(player, IntegerArgumentType.getInteger(ctx, "set"),
-                IntegerArgumentType.getInteger(ctx, "index"), true);
+        PickResult result = BarkServices.get().pickReply(player, IntegerArgument.getInteger(ctx, "set"),
+                IntegerArgument.getInteger(ctx, "index"), true);
         answer(result).ifPresent(message -> ctx.getSource().sendSuccess(() -> message, false));
         return result == PickResult.ACCEPTED ? 1 : 0;
     }

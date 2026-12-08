@@ -132,7 +132,7 @@ public final class BarksFabric implements ModInitializer {
         // A pick only asks: the engine decides, and a refused hit is ignored quietly. Fabric runs this on the server thread.
         ServerPlayNetworking.registerGlobalReceiver(PickReplyPayload.TYPE,
                 (payload, context) -> engine.pickReply(context.player(), payload.setId(), payload.index(), false));
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> BarkCommand.register(dispatcher, context));
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> BarkCommand.register(dispatcher));
         // A right-click on an entity: a trigger that starts something takes the click from its usual action. The server
         // decides, so on the client the click always goes on. A mod's fake player, as automation uses, never fires a trigger.
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> player instanceof ServerPlayer clicker

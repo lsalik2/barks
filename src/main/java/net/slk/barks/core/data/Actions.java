@@ -1,12 +1,11 @@
 package net.slk.barks.core.data;
 
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Optional;
 import net.minecraft.commands.CommandResultCallback;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.execution.ExecutionContext;
 import net.minecraft.commands.execution.TraceCallbacks;
 import net.minecraft.resources.Identifier;
@@ -67,15 +66,13 @@ final class Actions {
     private static Optional<String> failure(MinecraftServer server, CommandSourceStack player, String command) {
         Outcome outcome = new Outcome();
         CommandSourceStack source = player.withCallback((success, result) -> outcome.failed |= !success);
-        ParseResults<CommandSourceStack> parsed = server.getCommands().getDispatcher().parse(command, source);
-        CommandSyntaxException unparsed = Commands.getParseException(parsed);
-        if (unparsed != null) {
+        // The server's parse tree, as the source's permission sees it: a command that doesn't parse, or names no command to
+        // run, is refused with the message the game gives.
+        ContextChain<CommandSourceStack> chain;
+        try {
+            chain = server.getCommands().parseBox().parse(command, ParseContext.of(source)).unpack();
+        } catch (CommandSyntaxException unparsed) {
             return Optional.of(unparsed.getMessage());
-        }
-        Optional<ContextChain<CommandSourceStack>> chain = ContextChain.tryFlatten(parsed.getContext().build(command));
-        if (chain.isEmpty()) {
-            return Optional.of(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parsed.getReader())
-                    .getMessage());
         }
         // As Commands.executeCommandInContext runs a command with nothing running, but always apart: see the class Javadoc.
         GameRules rules = source.getLevel().getGameRules();
@@ -83,7 +80,7 @@ final class Actions {
                 rules.get(GameRules.MAX_COMMAND_FORKS), Profiler.get())) {
             // Only told of each error, which the suppressed output drops: a command's own way of saying why it failed.
             execution.tracer(outcome);
-            ExecutionContext.queueInitialCommandExecution(execution, command, chain.get(), source, CommandResultCallback.EMPTY);
+            ExecutionContext.queueInitialCommandExecution(execution, command, chain, source, CommandResultCallback.EMPTY);
             execution.runCommandQueue();
         }
         return outcome.failed ? Optional.of(outcome.why != null ? outcome.why : "it reported a failure") : Optional.empty();
