@@ -78,7 +78,7 @@ final class ModMenuScreens {
             String configureText = Component.translatable("modmenu.configure").getString();
             AbstractWidget configure = context.computeOnClient(mc -> button(list, configureText));
             check(configure != null, "the list has a configure button, \"" + configureText + "\"");
-            check(context.computeOnClient(mc -> configure.visible && configure.active), "the configure button is shown and active");
+            check(context.computeOnClient(mc -> configure.isVisible() && configure.active), "the configure button is shown and active");
             screenshot(context, "modmenu-barks");
 
             click(context, configure, 0.5);

@@ -249,10 +249,15 @@ public class BarksSpeakersCheck implements FabricClientGameTest {
      */
     private static void voice(ClientGameTestContext context, TestServerContext server, BlockPos feet) {
         List<SoundInstance> heard = new CopyOnWriteArrayList<>();
-        SoundEventListener listener = (sound, events, range) -> heard.add(sound);
+        // Told of every sound played, but a sound is heard only where the engine runs.
+        SoundEventListener listener = (sound, events, range, engineLoaded) -> {
+            if (engineLoaded) {
+                heard.add(sound);
+            }
+        };
         context.runOnClient(mc -> mc.getSoundManager().addListener(listener));
         try {
-            context.runOnClient(mc -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f)));
+            context.runOnClient(mc -> mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)));
             if (heard.isEmpty()) {
                 LogManager.getLogger("BarksSpeakersCheck").warn("The sound engine isn't running, so the voices go unchecked");
                 return;

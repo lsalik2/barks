@@ -1684,7 +1684,7 @@ public class BarksServerTests {
         var server = h.getLevel().getServer();
         var source = server.createCommandSourceStack().withLevel(h.getLevel()).withPosition(h.absoluteVec(new Vec3(1, 2, 1)));
         try {
-            server.getCommands().getDispatcher().execute(command, source);
+            ServerCommands.execute(server, command, source);
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
             String got = e.getRawMessage() instanceof Component c && c.getContents() instanceof TranslatableContents t ? t.getKey() : String.valueOf(e.getRawMessage());
             h.assertTrue(got.equals(key), "'" + command + "' fails with " + key + ", got " + got);

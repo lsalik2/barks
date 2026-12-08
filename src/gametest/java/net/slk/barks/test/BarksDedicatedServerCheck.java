@@ -6,11 +6,10 @@ import static net.slk.barks.test.ClientChecks.hud;
 import static net.slk.barks.test.ClientChecks.screenshot;
 import static net.slk.barks.test.ClientChecks.states;
 
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.suggestion.Suggestion;
-import com.mojang.brigadier.tree.CommandNode;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -21,7 +20,6 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -191,24 +189,21 @@ public class BarksDedicatedServerCheck implements FabricClientGameTest {
         List<String> usable = server.computeOnServer(s -> {
             ServerPlayer player = connection.getServerPlayer();
             CommandSourceStack source = player.createCommandSourceStack();
-            CommandNode<CommandSourceStack> bark = s.getCommands().getDispatcher().getRoot().getChild("bark");
-            return bark.getChildren().stream().filter(node -> node.canUse(source)).map(CommandNode::getName).toList();
+            return ServerCommands.children(s.getCommands().suggestionBox(), "bark").entrySet().stream()
+                    .filter(node -> ServerCommands.canUse(node.getValue(), source)).map(Map.Entry::getKey).toList();
         });
         check(usable.equals(List.of("reply")), "the player may use reply alone of /bark's subcommands: " + usable);
-        List<String> registered = server.computeOnServer(s -> s.getCommands().getDispatcher().getRoot().getChild("bark")
-                .getChildren().stream().map(CommandNode::getName).toList());
+        List<String> registered = server.computeOnServer(s -> List.copyOf(
+                ServerCommands.children(s.getCommands().suggestionBox(), "bark").keySet()));
         check(registered.containsAll(OP_ONLY) && registered.size() == OP_ONLY.size() + 1,
                 "the server has every /bark subcommand, the operators' and reply: " + registered);
 
-        List<String> sent = context.computeOnClient(mc -> {
-            CommandNode<ClientSuggestionProvider> bark = listener(mc).getCommands().getRoot().getChild("bark");
-            return bark == null ? null : bark.getChildren().stream().map(CommandNode::getName).toList();
-        });
+        List<String> sent = context.computeOnClient(mc -> List.copyOf(
+                ServerCommands.children(listener(mc).commandSuggestions(), "bark").keySet()));
         check(List.of("reply").equals(sent), "the client was sent /bark with reply alone under it: " + sent);
         List<String> suggested = context.computeOnClient(mc -> {
             ClientPacketListener listener = listener(mc);
-            CommandDispatcher<ClientSuggestionProvider> commands = listener.getCommands();
-            return commands.getCompletionSuggestions(commands.parse("bark ", listener.getSuggestionsProvider())).join()
+            return listener.commandSuggestions().parse("bark ", listener.getSuggestionsProvider()).computeSuggestions().join()
                     .getList().stream().map(Suggestion::getText).toList();
         });
         check(suggested.equals(List.of("reply")), "the client suggests reply alone after /bark: " + suggested);

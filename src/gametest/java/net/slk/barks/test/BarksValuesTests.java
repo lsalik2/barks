@@ -556,7 +556,7 @@ public class BarksValuesTests {
         Extras.read(buf, (field, body) -> {
             fields.add(field);
             if (field == 1) {
-                got[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registryAccess()));
+                got[0] = ValueField.read(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()));
             }
         });
         helper.assertTrue(fields.equals(List.of(1)), "the payload has one extra field, number 1, got " + fields);

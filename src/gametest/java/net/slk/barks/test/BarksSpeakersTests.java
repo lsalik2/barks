@@ -807,7 +807,6 @@ public class BarksSpeakersTests {
         MinecraftServer server = level.getServer();
         Vec3 origin = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
         net.minecraft.commands.CommandSourceStack source = server.createCommandSourceStack().withLevel(level).withPosition(origin);
-        com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
         BlockPos pos = BlockPos.containing(origin.add(0, 1, 0));
         BarkSpeaker block = BarkSpeaker.atBlock(level, pos);
         BarkSpeaker point = BarkSpeaker.at(level, origin);
@@ -820,23 +819,23 @@ public class BarksSpeakersTests {
         });
         try {
             level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
-            dispatcher.execute("bark sayblock ~ ~1 ~ \"Hello\" {shape:\"shout\",duration:1000}", source);
+            ServerCommands.execute(server, "bark sayblock ~ ~1 ~ \"Hello\" {shape:\"shout\",duration:1000}", source);
             helper.assertTrue(shapes.equals(List.of(BarkShape.SHOUT)), "sayblock made a SHOUT line, got " + shapes);
             helper.assertTrue(Barks.isSpeaking(block), "the block is speaking");
             helper.assertTrue(!Barks.isSpeaking(point), "the point is not");
-            dispatcher.execute("bark stopblock ~ ~1 ~", source);
+            ServerCommands.execute(server, "bark stopblock ~ ~1 ~", source);
             helper.assertTrue(!Barks.isSpeaking(block), "stopblock stopped it");
 
-            dispatcher.execute("bark saypoint ~ ~ ~ \"Hello\" {shape:\"whisper\",duration:1000}", source);
+            ServerCommands.execute(server, "bark saypoint ~ ~ ~ \"Hello\" {shape:\"whisper\",duration:1000}", source);
             helper.assertTrue(shapes.equals(List.of(BarkShape.SHOUT, BarkShape.WHISPER)), "saypoint made a WHISPER line, got " + shapes);
             helper.assertTrue(Barks.isSpeaking(point), "the point is speaking");
-            dispatcher.execute("bark stoppoint ~ ~ ~", source);
+            ServerCommands.execute(server, "bark stoppoint ~ ~ ~", source);
             helper.assertTrue(!Barks.isSpeaking(point), "stoppoint stopped it");
 
             for (String bad : List.of("bark sayblock ~ ~1 ~ \"Hello\" {nope:1}", "bark saypoint ~ ~ ~ \"Hello\" {nope:1}")) {
                 boolean failed = false;
                 try {
-                    dispatcher.execute(bad, source);
+                    ServerCommands.execute(server, bad, source);
                 } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
                     failed = true;
                 }
@@ -859,7 +858,6 @@ public class BarksSpeakersTests {
         MinecraftServer server = level.getServer();
         net.minecraft.commands.CommandSourceStack source = server.createCommandSourceStack().withLevel(level)
                 .withPosition(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
-        com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
         BlockPos base = helper.absolutePos(new BlockPos(1, 2, 1));
         BarkSpeaker centred = BarkSpeaker.at(level, new Vec3(base.getX() + 0.5, base.getY(), base.getZ() + 0.5));
         BarkSpeaker corner = BarkSpeaker.at(level, new Vec3(base.getX(), base.getY(), base.getZ()));
@@ -871,14 +869,14 @@ public class BarksSpeakersTests {
         });
         try {
             String at = base.getX() + " " + base.getY() + " " + base.getZ();
-            dispatcher.execute("bark saypoint " + at + " \"Hello\" {duration:1000}", source);
+            ServerCommands.execute(server, "bark saypoint " + at + " \"Hello\" {duration:1000}", source);
             helper.assertTrue(Barks.isSpeaking(centred) && !Barks.isSpeaking(corner), "whole numbers land at the block's middle, as /summon does");
-            dispatcher.execute("bark stoppoint " + at, source);
+            ServerCommands.execute(server, "bark stoppoint " + at, source);
             helper.assertTrue(!Barks.isSpeaking(centred), "stoppoint takes the same centred point");
 
             boolean failed = false;
             try {
-                dispatcher.execute("bark sayblock 100000 64 100000 \"Hello\"", source);
+                ServerCommands.execute(server, "bark sayblock 100000 64 100000 \"Hello\"", source);
             } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
                 failed = true;
             }

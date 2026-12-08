@@ -12,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSource;
@@ -1327,9 +1326,8 @@ public class BarksRepliesTests {
         };
         try {
             CommandSourceStack source = player.createCommandSourceStack().withSource(capture);
-            CommandDispatcher<CommandSourceStack> dispatcher = server.getCommands().getDispatcher();
             try {
-                dispatcher.execute("bark reply -7 0", source);
+                ServerCommands.execute(server, "bark reply -7 0", source);
             } catch (CommandSyntaxException e) {
                 throw new AssertionError("a non-op runs /bark reply: " + e.getMessage(), e);
             }
@@ -1338,7 +1336,7 @@ public class BarksRepliesTests {
                     "a set that names nothing answers Those replies have closed., in gray, got " + said);
             for (String refused : List.of("bark say @s hi", "bark stop @s", "bark sayblock 0 0 0 hi", "bark stoppoint 0 0 0")) {
                 try {
-                    dispatcher.execute(refused, source);
+                    ServerCommands.execute(server, refused, source);
                     helper.fail("a non-op ran /" + refused);
                 } catch (CommandSyntaxException expected) {
                     // refused, as it should be

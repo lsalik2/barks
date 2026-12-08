@@ -188,9 +188,9 @@ public class BarksOptionsCheck implements FabricClientGameTest {
             check(slider instanceof AbstractSliderButton, "Bubble Size is a slider");
             check(slider.getMessage().getString().equals(sizeLabel(75)),
                     "the slider opens at 75%: " + slider.getMessage().getString());
-            slider.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0)); // takes the arrow keys, as a player's Enter does
+            slider.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false)); // takes the arrow keys, as a player's Enter does
             for (int press = 0; press < 9; press++) {
-                slider.keyPressed(new KeyEvent(InputConstants.KEY_RIGHT, 0, 0));
+                slider.keyPressed(new KeyEvent(InputConstants.KEY_RIGHT, 0, 0, false));
             }
             check(slider.getMessage().getString().equals(sizeLabel(120)), "nine steps to the right make it 120%: "
                     + slider.getMessage().getString());
@@ -248,15 +248,15 @@ public class BarksOptionsCheck implements FabricClientGameTest {
             check(tooltip(opacity).equals("How faint a bubble gets by the edge of its range, where it then fades out."),
                     "Far Opacity's tooltip: " + tooltip(opacity));
             check(start.active && opacity.active, "with Distance Fade on, Fade Start and Far Opacity are active");
-            start.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+            start.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
             for (int press = 0; press < 4; press++) {
-                start.keyPressed(new KeyEvent(InputConstants.KEY_RIGHT, 0, 0));
+                start.keyPressed(new KeyEvent(InputConstants.KEY_RIGHT, 0, 0, false));
             }
             check(start.getMessage().getString().equals(startLabel(12)), "four steps to the right make it 12: "
                     + start.getMessage().getString());
-            opacity.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+            opacity.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
             for (int press = 0; press < 3; press++) {
-                opacity.keyPressed(new KeyEvent(InputConstants.KEY_LEFT, 0, 0));
+                opacity.keyPressed(new KeyEvent(InputConstants.KEY_LEFT, 0, 0, false));
             }
             check(opacity.getMessage().getString().equals(opacityLabel(20)), "three steps to the left make it 20%: "
                     + opacity.getMessage().getString());

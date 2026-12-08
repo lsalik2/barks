@@ -162,7 +162,7 @@ public class BarksScenesTests {
         buf.writeBoolean(p.copyToChat());
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, p.speakerName());
         if (!p.values().isEmpty()) {
-            Extras.write(buf, 1, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registryAccess()), p.values()));
+            Extras.write(buf, 1, body -> ValueField.write(new RegistryFriendlyByteBuf(body, buf.registries(), buf.ids()), p.values()));
         }
         p.place().ifPresent(place -> Extras.write(buf, 2, place::write));
         return bytes(buf);

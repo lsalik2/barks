@@ -1,7 +1,7 @@
 package net.slk.barks.test;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -3741,11 +3741,11 @@ public class BarksTriggersTests {
             MinecraftServer server = helper.getLevel().getServer();
             CommandSourceStack levelZero = server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.ALL);
             CommandSourceStack gamemaster = server.createCommandSourceStack().withPermission(LevelBasedPermissionSet.GAMEMASTER);
-            CommandNode<CommandSourceStack> bark = server.getCommands().getDispatcher().getRoot().getChild("bark");
+            Map<String, JsonObject> bark = ServerCommands.children(server.getCommands().suggestionBox(), "bark");
             for (String name : List.of("fire", "memory", "mark", "triggers")) {
-                CommandNode<CommandSourceStack> node = bark.getChild(name);
-                helper.assertTrue(node != null && node.canUse(gamemaster), "/bark " + name + " is there for level 2");
-                helper.assertTrue(!node.canUse(levelZero), "and not for level 0");
+                JsonObject node = bark.get(name);
+                helper.assertTrue(node != null && ServerCommands.canUse(node, gamemaster), "/bark " + name + " is there for level 2");
+                helper.assertTrue(!ServerCommands.canUse(node, levelZero), "and not for level 0");
             }
             Identifier mark = test("op_mark");
             BarksMemoryTests.answers(helper, LevelBasedPermissionSet.ALL, "bark mark set test-commands-op barks_test:op_mark");
