@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -377,9 +378,11 @@ public class BarksOptionsCheck implements FabricClientGameTest {
             if (tooltip == null) {
                 return "";
             }
-            Field message = Tooltip.class.getDeclaredField("message");
-            message.setAccessible(true);
-            return ((Component) message.get(tooltip)).getString();
+            // its lines, one for a tooltip made from one message
+            Field messages = Tooltip.class.getDeclaredField("messages");
+            messages.setAccessible(true);
+            List<?> lines = (List<?>) messages.get(tooltip);
+            return lines.stream().map(line -> ((Component) line).getString()).collect(Collectors.joining("\n"));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
