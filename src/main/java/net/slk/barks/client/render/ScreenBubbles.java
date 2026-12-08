@@ -8,7 +8,7 @@ import java.util.Objects;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
@@ -331,7 +331,7 @@ public final class ScreenBubbles {
             Matrix3x2fStack pose = graphics.pose();
             pose.pushMatrix();
             pose.translate(x, y);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture.id(), image.x(), image.y(), 0f, 0f, image.width(),
+            graphics.blit(GuiPipeline.TEXTURED, texture.id(), image.x(), image.y(), 0f, 0f, image.width(),
                     image.height(), texture.width(), texture.height(), color);
             pose.popMatrix();
         }

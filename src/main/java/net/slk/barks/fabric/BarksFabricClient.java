@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectio
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
@@ -16,7 +17,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -132,9 +135,21 @@ public final class BarksFabricClient implements ClientModInitializer {
                 context.deltaTracker().getGameTimeDeltaPartialTick(false)));
         LevelRenderEvents.COLLECT_SUBMITS.register(context -> BubbleRenderer.submit(context.submitNodeCollector(), context.poseStack()));
         // Screen spots' bubbles are drawn with the HUD, just under the chat: they hide with it on F1, and menus draw over them.
+        // The HUD is updated with the frame's time before it is drawn, so the element keeps the frame's partial tick for it.
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
-                Identifier.fromNamespaceAndPath(Barks.MOD_ID, "screen_bubbles"),
-                (graphics, deltaTracker) -> ScreenBubbles.extract(graphics, deltaTracker.getGameTimeDeltaPartialTick(false)));
+                Identifier.fromNamespaceAndPath(Barks.MOD_ID, "screen_bubbles"), new HudElement() {
+                    private float partialTick;
+
+                    @Override
+                    public void update(DeltaTracker deltaTracker) {
+                        partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+                    }
+
+                    @Override
+                    public void extractRenderState(GuiGraphicsExtractor graphics) {
+                        ScreenBubbles.extract(graphics, partialTick);
+                    }
+                });
         // DISCONNECT may fire on the netty thread (on a kick, a stop or a timeout), so the reset is moved to the client
         // thread. JOIN fires on the client thread at the end of the login packet, before any of the server's payloads, and
         // resets again in case a disconnect's reset never ran. Neither touches the hello: it arrives during configuration,

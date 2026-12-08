@@ -177,7 +177,7 @@ final class BlockSight {
 
         @Override
         public VoxelShape getFluidShape(FluidState fluid, BlockGetter level, BlockPos pos) {
-            boolean lava = fluid.getType().isSame(Fluids.LAVA) || (!fluid.isEmpty() && fluid.is(FluidTags.LAVA));
+            boolean lava = fluid.is(Fluids.LAVA) || (!fluid.isEmpty() && fluid.is(FluidTags.LAVA));
             return lava && !pos.equals(start) ? super.getFluidShape(fluid, level, pos) : Shapes.empty();
         }
     }

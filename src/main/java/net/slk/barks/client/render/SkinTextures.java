@@ -16,7 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.slk.barks.api.Barks;
@@ -48,7 +49,7 @@ import org.lwjgl.system.MemoryUtil;
  * slot's old one, below.
  *
  * <p>One texture is closed inside a frame: a grown slot's old one. When an image outgrows its slot's texture,
- * {@link #slotFor} registers a bigger texture under the slot's id, and the texture manager closes the old one there and
+ * {@link #slotFor} registers a bigger texture under the slot's id, and the uploader closes the old one there and
  * then, while the frame's bubbles are being made ready. That is safe:
  * <ul>
  * <li>each owner's slot is resolved once a frame, when its render state is made, before any of the frame's draws, and a
@@ -306,26 +307,34 @@ public final class SkinTextures {
     }
 
     /**
-     * The game's textures: each a {@link SlotTexture} in the texture manager, its sampling nearest. Every image is written
-     * through one direct buffer, grown as an image needs ({@link SkinTextures#grownScratch}) and reused for the next
-     * write: the GPU backend copies the pixels out of it before the write returns, and it holds them only until the next
-     * write.
+     * The game's textures: each a texture of its own, with no pixels on the CPU, its sampling nearest, which the texture
+     * manager hands out under the slot's id but never closes ({@link ExternalTextureProvider}): the uploader closes it when
+     * the id gets another or is released. Every image is written through one direct buffer, grown as an image needs
+     * ({@link SkinTextures#grownScratch}) and reused for the next write: the GPU backend copies the pixels out of it before
+     * the write returns, and it holds them only until the next write.
      */
     private static final class GameUploader implements Uploader {
-        private final Map<Identifier, SlotTexture> textures = new HashMap<>();
+        private final Map<Identifier, TextureResources> textures = new HashMap<>();
         /** The buffer every write goes through, as RGBA bytes; at most {@link SkinTextures#MAX_SCRATCH} bytes. */
         private ByteBuffer scratch = ByteBuffer.allocateDirect(0).order(ByteOrder.nativeOrder());
 
         @Override
         public void register(Identifier id, int width, int height) {
-            SlotTexture texture = new SlotTexture(width, height);
-            Minecraft.getInstance().getTextureManager().register(id, texture); // closes the texture the id had
-            textures.put(id, texture);
+            GpuDevice device = RenderSystem.getDevice();
+            GpuTexture gpuTexture = device.createTexture(() -> "barks skin", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+                    GpuFormat.RGBA8_UNORM, width, height, 1, 1);
+            TextureResources texture = new TextureResources(gpuTexture, device.createTextureView(gpuTexture),
+                    RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST));
+            Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+            TextureResources old = textures.put(id, texture);
+            if (old != null) {
+                old.close(); // the texture the id had
+            }
         }
 
         @Override
         public void upload(Identifier id, int width, int height, int[] argb) {
-            SlotTexture texture = Objects.requireNonNull(textures.get(id), "a texture to write into");
+            TextureResources texture = Objects.requireNonNull(textures.get(id), "a texture to write into");
             int bytes = 4 * argb.length;
             if (scratch.capacity() < bytes) {
                 scratch = ByteBuffer.allocateDirect(grownScratch(scratch.capacity(), bytes)).order(ByteOrder.nativeOrder());
@@ -336,25 +345,17 @@ public final class SkinTextures {
             for (int i = 0; i < argb.length; i++) {
                 MemoryUtil.memPutInt(address + 4L * i, ARGB.toABGR(argb[i]));
             }
-            RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.getTexture(), pixels, 0, 0, 0, 0, width,
+            RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture.texture(), pixels, 0, 0, 0, 0, width,
                     height);
         }
 
         @Override
         public void release(Identifier id) {
-            textures.remove(id);
-            Minecraft.getInstance().getTextureManager().release(id); // closes it
-        }
-    }
-
-    /** A texture with no pixels of its own on the CPU: it is only written to, through the uploader's buffer. */
-    private static final class SlotTexture extends AbstractTexture {
-        SlotTexture(int width, int height) {
-            GpuDevice device = RenderSystem.getDevice();
-            texture = device.createTexture(() -> "barks skin", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
-                    GpuFormat.RGBA8_UNORM, width, height, 1, 1);
-            sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
-            textureView = device.createTextureView(texture);
+            Minecraft.getInstance().getTextureManager().release(id);
+            TextureResources texture = textures.remove(id);
+            if (texture != null) {
+                texture.close();
+            }
         }
     }
 }
