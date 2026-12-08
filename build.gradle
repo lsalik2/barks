@@ -45,7 +45,11 @@ tasks.matching { it.name == "runClientGameTest" }.configureEach {
 	doFirst {
 		// Xvfb's GLX offers no visual the client accepts, so the client would log a failed OpenGL start and fall back to Vulkan
 		// (Mesa's software lavapipe): headless here and on CI (whose job installs Mesa's Vulkan driver), it starts on Vulkan.
-		if (headlessTests || System.getenv("CI") != null) args("--graphicsBackend", "vulkan")
+		// The game passes over a device that runs on the CPU, as lavapipe does, unless renderpearl.vulkan.allowcpudevice is set.
+		if (headlessTests || System.getenv("CI") != null) {
+			args("--graphicsBackend", "vulkan")
+			jvmArgs("-Drenderpearl.vulkan.allowcpudevice=true")
+		}
 		if (!headlessTests) return
 		// (a heap cap, so two headless runs fit side by side on this machine: Java's default is a quarter of the RAM)
 		jvmArgs("-Xmx2G")
