@@ -8,7 +8,12 @@
 # left out.
 #
 # It needs Pages set to deploy from GitHub Actions (the repository's Settings, Pages, Source: GitHub Actions), which a
-# public repository can use.
+# public repository can use, and the github-pages environment to allow release tags as well as main (Settings,
+# Environments, github-pages: a tag rule v[1-9]*).
+#
+# The schemas are laid out and uploaded in one job and deployed in the next, as GitHub's own Pages workflows do: a deploy
+# in the same job as its upload can look for the artifact before GitHub lists it, and fail with "No artifacts named
+# github-pages were found".
 name: Schemas
 
 on:
@@ -27,11 +32,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}schemas/v1/
     steps:
       - uses: actions/checkout@v7
         with:
@@ -71,5 +73,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}schemas/v1/
+    steps:
+      # A moment for GitHub to list the artifact the build job uploaded.
+      - run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v5
