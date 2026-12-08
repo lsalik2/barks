@@ -15,3 +15,5 @@ How to make NPCs talk with Barks: from data packs, with no code or from a mod's 
 10. [Custom effects](modder-guide-10-custom-effects.md): a mod's own tags and moves, drawn by its client code.
 11. [Events](modder-guide-11-events.md): changing or watching lines, picks and conversation ends from a mod.
 12. [Reference](modder-guide-12-reference.md): the `/bark` command, settings, players without Barks, and making Barks optional.
+
+**Optional:** [Full showcase](full-showcase.md): every feature of Barks in pictures, to browse like a library.
