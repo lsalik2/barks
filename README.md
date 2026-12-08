@@ -2,7 +2,7 @@
 
 ![27 mobs in a 9-by-3 grid, from a villager and a creeper to a frog and an allay, each saying "Barks!" in its own bubble](docs/images/banner.png)
 
-Barks shows what characters say as speech bubbles: over a mob's head, above a block, at a point in the world, or on a player's screen. It's a library mod for Minecraft 26.3 on Fabric. Mods, data packs and modpack creators use it to make their NPCs talk.
+Barks shows what characters say as speech bubbles: over a mob's head, above a block, at a point in the world, or on a player's screen. It's a library mod for Minecraft 26.4 on Fabric. Mods, data packs and modpack creators use it to make their NPCs talk.
 
 **[Get it on Modrinth](https://modrinth.com/mod/barks)** · [Full showcase](docs/full-showcase.md) · [Guide for makers](docs/modder-guide.md) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/lsalik2/barks/issues)
 
@@ -43,7 +43,7 @@ A resource pack can add a skin of its own, like this sign hung from chains:
 
 Install Barks and [Fabric API](https://modrinth.com/mod/fabric-api) next to the mod or modpack that uses it.
 
-- **Needs:** Minecraft 26.3, Fabric Loader 0.19.5 or newer, Fabric API 0.162.0 or newer, and Java 25.
+- **Needs:** Minecraft 26.4, Fabric Loader 0.19.5 or newer, Fabric API 0.162.0 or newer, and Java 25.
 - **Server:** Barks is needed on the server, and in singleplayer. Players can leave it out and get the lines in chat instead.
 - **Settings:** [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens Barks's options. Without it, the same settings are in `config/barks-client.json`.
 
