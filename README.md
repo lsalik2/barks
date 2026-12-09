@@ -43,7 +43,7 @@ A resource pack can add a skin of its own, like this sign hung from chains:
 
 Install Barks and [Fabric API](https://modrinth.com/mod/fabric-api) next to the mod or modpack that uses it.
 
-- **Needs:** Minecraft 26.4, Fabric Loader 0.19.5 or newer, Fabric API 0.162.0 or newer, and Java 25.
+- **Needs:** Minecraft 26.4, Fabric Loader 0.20.0 or newer, Fabric API 0.169.2 or newer, and Java 25.
 - **Server:** Barks is needed on the server, and in singleplayer. Players can leave it out and get the lines in chat instead.
 - **Settings:** [Mod Menu](https://modrinth.com/mod/modmenu) is optional and opens Barks's options. Without it, the same settings are in `config/barks-client.json`.
 
